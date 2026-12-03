@@ -4,7 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Theo dõi thuế nhà thầu TikTok</title>
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--g:#00703C;--g50:#E8F3EC;--g100:#cfe6d8;--ink:#1d2321;--mut:#66736d;--line:#e1e6e3;--bg:#f4f6f5;
+      --red:#b42318;--red50:#fdecea;--amb:#8a5a00;--amb50:#fff4d1;--blue:#1d4ed8;--blue50:#e9efff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid #cdd5d1;background:#fff;color:var(--ink);padding:6px 12px}
+button:hover{border-color:var(--g)}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+button.pri:disabled,button:disabled{opacity:.4;cursor:not-allowed}
+button.link{border:none;background:none;color:var(--g);padding:0 4px;font-weight:600}
+button.x{border:none;background:none;color:#a3ada8;font-size:17px;padding:0 4px;line-height:1}
+button.x:hover{color:var(--red)}
+input[type=text],select{font:inherit;padding:5px 7px;border:1px solid #cdd5d1;border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]:focus,select:focus{outline:2px solid var(--g100);border-color:var(--g)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.sp{flex:1}
+.s{font-size:11.5px;color:var(--mut)}
+.hidden{display:none!important}
+
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--g);font-size:15px}
+
+.wrap{flex:1;display:flex;min-height:0}
+aside{width:360px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.src{border-bottom:1px solid var(--line);max-height:42%;overflow:auto;padding-bottom:6px}
+.src-hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 4px;font-weight:600;font-size:12.5px;color:#3d4743}
+.si{display:flex;align-items:center;gap:6px;margin:2px 8px;padding:5px 8px;border-radius:7px;background:#f7faf8;border:1px solid #edf1ef}
+.si .n{flex:1;min-width:0}
+.si .n div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si.lock{background:#fffbea;border-color:#f3e3a6;cursor:pointer}
+.si select{font-size:11.5px;padding:1px 4px;max-width:110px}
+.si .none{padding:2px 0}
+.src .empty-s{margin:2px 12px 6px;font-size:12px;color:var(--mut)}
+
+.aside-hd{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{flex:1;border:none;border-radius:0;padding:5px 4px;font-size:12px;background:#fff}
+.seg button.on{background:var(--g50);color:var(--g);font-weight:600}
+.flist{flex:1;overflow:auto}
+.fi{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #f0f3f1;cursor:pointer}
+.fi:hover{background:#f7faf8}
+.fi .n{flex:1;min-width:0}
+.fi .n div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .p{font-size:11px;color:var(--mut)}
+.aside-ft{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.empty{padding:28px 18px;text-align:center;color:var(--mut)}
+.empty b{color:var(--ink)}
+
+main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px 16px 0}
+.tab{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mut);font-weight:600}
+.tab.on{color:var(--g);border-bottom-color:var(--g)}
+.cnt{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:#e4e9e6;color:var(--ink);font-size:11px;margin-left:4px}
+.tab.on .cnt{background:var(--g);color:#fff}
+.pane{flex:1;overflow:auto;padding:12px 16px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;color:var(--mut);font-size:12.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:9px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th{background:#f3f6f4;text-align:left;font-weight:600;font-size:12px;color:#3d4743;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:5px 8px;border-bottom:1px solid #eef2ef;vertical-align:middle}
+th.r,td.r{text-align:right}
+td.r{font-variant-numeric:tabular-nums}
+td input[type=text]{width:100%}
+td select{max-width:150px}
+tfoot td{background:#f6faf8;font-weight:650;border-top:1px solid var(--line)}
+tr.grp td{background:#f3f6f4;font-weight:600;font-size:12px;color:#3d4743}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-new{background:var(--blue50);color:var(--blue)} .b-same{background:var(--g50);color:var(--g)}
+.b-diff{background:var(--red50);color:var(--red)} .b-err{background:var(--amb50);color:var(--amb)} .b-dup,.b-wait{background:#eceeed;color:#555}
+.neg{color:var(--red)} .pos{color:var(--g)}
+.sugg{border:1px solid #f0d27c;background:var(--amb50);border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.sugg .t{flex:1}
+details.set{background:#fff;border:1px solid var(--line);border-radius:9px;margin-bottom:10px}
+details.set summary{padding:8px 12px;cursor:pointer;font-weight:600;color:#3d4743}
+.grid{display:flex;flex-wrap:wrap;gap:10px 14px;padding:4px 12px 12px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mut)}
+.w-s{width:80px}.w-m{width:120px}.w-l{width:150px}
+
+.foot{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-top:1px solid var(--line)}
+.msg{flex:1;font-size:12.5px;color:var(--mut);white-space:pre-line;max-height:64px;overflow:auto}
+.msg.ok{color:var(--g)} .msg.err{color:var(--red)}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script type="module">
   import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
@@ -98,7 +180,927 @@
 </div>
 
 <datalist id="dlCN"></datalist><datalist id="dlGH"></datalist><datalist id="dlSo"></datalist>
-<script src="js/core.js"></script>
-<script src="js/app.js"></script>
+<script>
+
+// ====================== CORE (không dùng DOM) ======================
+const ADJ_SHEET = "BK ĐIỀU CHỈNH";
+const FIELD_HEADERS = {
+  stt:"stt", cn:"chi nhánh", gh:"tên gian hàng", so:"số hóa đơn / chứng từ", ngay:"ngày", ky:"kỳ thuế",
+  ncc:"nhà cung cấp", mst:"mst", loai:"loại chứng từ", tien:"tiền chưa thuế", thue:"tiền thuế", tong:"tổng thanh toán",
+  tt:"tình trạng kê khai", kykk:"kỳ kê khai", ngaykk:"ngày kê khai", gc:"ghi chú"
+};
+const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+
+const xesc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const xunesc = s => String(s ?? "").replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16)))
+  .replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,"<").replace(/&gt;/g,">")
+  .replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+const attr = (tag, name) => { const m = tag.match(new RegExp("\\s" + name.replace(":","\\:") + '="([^"]*)"')); return m ? xunesc(m[1]) : null; };
+const normH = s => String(s||"").normalize("NFC").toLowerCase().replace(/\s+/g," ").trim();
+const colIdx = c => { let n=0; for (const ch of c) n = n*26 + ch.charCodeAt(0)-64; return n; };
+const colLet = n => { let s=""; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; };
+const toSerial = (y,m,d) => Math.round((Date.UTC(y,m-1,d) - Date.UTC(1899,11,30))/864e5);
+const fromSerial = n => { const dt = new Date(Date.UTC(1899,11,30) + Math.round(n)*864e5); return {y:dt.getUTCFullYear(), m:dt.getUTCMonth()+1, d:dt.getUTCDate()}; };
+const pad2 = n => String(n).padStart(2,"0");
+const fmtDate = o => o ? `${pad2(o.d)}/${pad2(o.m)}/${o.y}` : "";
+const parseDateVN = s => { const m = String(s||"").match(/^\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\s*$/); return m ? {d:+m[1], m:+m[2], y:+m[3]} : null; };
+const fmtN = n => (n==null || isNaN(n)) ? "" : Math.round(n).toLocaleString("vi-VN");
+function parseMoney(s){
+  if (s==null) return null;
+  if (typeof s === "number") return s;
+  s = String(s).trim(); if (!s) return null;
+  const neg = /^\(.*\)$/.test(s) || /^[-−–]/.test(s);
+  const d = s.replace(/[^\d]/g,""); if (!d) return null;
+  const n = parseInt(d,10); return neg ? -n : n;
+}
+const kyOf = (m,y) => `T${pad2(m)}/${y}`;
+const prevKy = (m,y) => m===1 ? kyOf(12,y-1) : kyOf(m-1,y);
+// Chuẩn hóa số HĐ (một số PDF TikTok bị mất chữ "E" in hoa khi trích text)
+function normInvNo(s){
+  s = String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if (/^VNC/.test(s)) s = "VNE" + s.slice(2);
+  return s;
+}
+const digitsOf = s => String(s||"").replace(/\D/g,"");
+
+// ---------- PDF ----------
+async function pdfToText(data){
+  const doc = await pdfjsLib.getDocument({data}).promise;
+  let out = "";
+  for (let p=1; p<=doc.numPages; p++){
+    const tc = await (await doc.getPage(p)).getTextContent();
+    out += tc.items.map(i => i.str + (i.hasEOL ? "\n" : " ")).join("") + "\n";
+  }
+  return out;
+}
+
+function parseInvoiceText(text, fileName, ctx){
+  ctx = ctx || {};
+  const warn = [];
+  const T = text.replace(/\u00a0/g," ").replace(/[\u0000-\u0008\u000b-\u001f]/g,"");
+  const MONEY = "(\\(?-?[\\d.,]+\\)?)\\s*₫";
+  // Số hóa đơn
+  const cands = [...T.matchAll(/\b([A-Z]{2,8}\d{12,})\b/g)].map(m => normInvNo(m[1]));
+  let labelled = null;
+  const ml = T.match(/(?:invoice|credit\s*note|debit\s*note|adjustment)[^\n:]{0,25}?(?:number|no\.?)\s*:\s*([A-Z0-9\-]+)/i);
+  if (ml && /^[A-Z]{2,8}\d{12,}$/.test(normInvNo(ml[1]))) labelled = normInvNo(ml[1]);
+  const fnm = String(fileName||"").toUpperCase().match(/([A-Z]{2,8}\d{12,})/);
+  const fromFile = fnm ? normInvNo(fnm[1]) : null;
+  let so = labelled || cands[0] || null;
+  if (fromFile && (!so || digitsOf(fromFile) === digitsOf(so))) so = fromFile;
+  if (!so) warn.push("Không đọc được số hóa đơn");
+  // Ngày
+  let ngay = null;
+  const dateRe = /([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),\s*(\d{4})/;
+  const md = T.match(/(?:invoice|credit\s*note|issue)[^\n:]{0,10}date\s*:\s*([^\n]+)/i);
+  const tryDate = s => { if(!s) return null; let m = s.match(dateRe); if (m && MONTHS[m[1].toLowerCase()]) return {d:+m[2], m:MONTHS[m[1].toLowerCase()], y:+m[3]};
+    m = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if (m) return {d:+m[1], m:+m[2], y:+m[3]}; return null; };
+  ngay = tryDate(md && md[1]) || tryDate(T);
+  if (!ngay) warn.push("Không đọc được ngày");
+  // Nhà cung cấp
+  const mm = T.match(/Tax\s*Registration\s*Number\s*:?\s*(\d{6,})/i) || T.match(/Registration[^\n:]*:\s*(\d{6,})/i);
+  const mst = mm ? mm[1] : null;
+  let ncc = (mst && ctx.suppliers && ctx.suppliers[mst]) || null;
+  if (!ncc){
+    const ma = T.match(/([^\n]+)\n\s*Address\s*:/i);
+    if (ma) ncc = ma[1].trim();
+    if (so && /^TOK/.test(so)) ncc = ncc || "Tokgistic Pte. Ltd.";
+  }
+  // Số tiền
+  const grab = re => { const m = T.match(re); return m ? parseMoney(m[1]) : null; };
+  let sub = grab(new RegExp("Subtotal[^\\n]*?" + MONEY, "i"));
+  let tax = grab(new RegExp("Total\\s*Tax[^\\n]*?" + MONEY, "i"));
+  let tot = grab(new RegExp("Total\\s*Amount[^\\n]*?" + MONEY, "i"));
+  const lines = [];
+  for (const ln of T.split("\n")){
+    const m = ln.match(/^\s*-?\s*(.+?)\s+(\(?-?[\d.,]+\)?)₫\s+(\(?-?[\d.,]+\)?)₫\s+(\(?-?[\d.,]+\)?)₫\s*$/);
+    if (m && !/total|subtotal/i.test(m[1])) lines.push({desc:m[1].trim(), excl:parseMoney(m[2]), tax:parseMoney(m[3]), incl:parseMoney(m[4])});
+  }
+  const sumLines = lines.reduce((a,l)=>a+(l.excl||0),0);
+  if (sub==null && lines.length) sub = sumLines;
+  if (tax==null) tax = lines.length ? lines.reduce((a,l)=>a+(l.tax||0),0) : 0;
+  if (sub==null && tot!=null) sub = tot - tax;
+  if (tot==null && sub!=null) tot = sub + tax;
+  if (sub==null) warn.push("Không đọc được số tiền");
+  if (lines.length && sub!=null && Math.abs(sumLines) !== Math.abs(sub)) warn.push(`Tổng các dòng (${fmtN(sumLines)}) ≠ Subtotal (${fmtN(sub)})`);
+  // Loại chứng từ
+  const isCN = (so && /CN\d/.test(so)) || /credit\s*note|adjustment\s*(invoice|note)/i.test(T) || (sub!=null && sub<0);
+  if (isCN && sub>0){ sub=-sub; tax=-Math.abs(tax||0); tot=-Math.abs(tot||0); }
+  // HĐ gốc (cho chứng từ điều chỉnh)
+  let goc = null;
+  if (isCN){ const o = cands.find(c => digitsOf(c) !== digitsOf(so)); if (o) goc = o; }
+  return {so, ngay, mst, ncc, sub, tax, tot, lines, isCN, goc, warn};
+}
+
+// ---------- XLSX đọc ----------
+function joinPath(baseDir, target){
+  if (target.startsWith("/")) return target.slice(1);
+  const parts = (baseDir + target).split("/"); const out = [];
+  for (const p of parts){ if (p==="..") out.pop(); else if (p!=="." && p!=="") out.push(p); }
+  return out.join("/");
+}
+function parseRels(xml){ const m={}; for (const r of xml.matchAll(/<Relationship\b[^>]*\/?>/g)){ m[attr(r[0],"Id")] = {target:attr(r[0],"Target"), type:attr(r[0],"Type")}; } return m; }
+function parseSST(xml){
+  const out=[]; for (const si of xml.matchAll(/<si>([\s\S]*?)<\/si>/g)){
+    let s=""; for (const t of si[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g)) s += xunesc(t[1]||""); out.push(s);
+  } return out;
+}
+const ROW_RE = /<row\b[^>]*?\br="(\d+)"[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g;
+const CELL_RE = /<c\b[^>]*?\br="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+function cellValue(attrs, inner, sst){
+  if (inner==null) return null;
+  const t = (attrs.match(/\bt="([^"]+)"/)||[])[1];
+  if (t==="inlineStr"){ let s=""; for (const m of inner.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)) s+=xunesc(m[1]); return s; }
+  const v = (inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];
+  if (v==null) return null;
+  if (t==="s") return sst[+v] ?? "";
+  if (t==="str" || t==="e") return xunesc(v);
+  if (t==="b") return v==="1";
+  const n = parseFloat(v); return isNaN(n) ? xunesc(v) : n;
+}
+function readCells(rowInner, sst){
+  const cells = {};
+  if (!rowInner) return cells;
+  for (const c of rowInner.matchAll(CELL_RE)) cells[c[1]] = {attrs:c[3], inner:c[4], v:cellValue(c[3], c[4], sst), s:(c[3].match(/\bs="(\d+)"/)||[])[1]};
+  return cells;
+}
+const parseRef = ref => { const m = ref.match(/^\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/); return {c1:m[1], r1:+m[2], c2:m[3]||m[1], r2:+(m[4]||m[2])}; };
+
+async function loadWorkbook(buf){
+  const zip = await JSZip.loadAsync(buf);
+  const wbXml = await zip.file("xl/workbook.xml").async("string");
+  const wbRels = parseRels(await zip.file("xl/_rels/workbook.xml.rels").async("string"));
+  const sstFile = zip.file("xl/sharedStrings.xml");
+  const sst = sstFile ? parseSST(await sstFile.async("string")) : [];
+  const sheets = [...wbXml.matchAll(/<sheet\b[^>]*?\/>/g)].map((m,i) => ({
+    idx:i, tag:m[0], name:attr(m[0],"name"), sheetId:+attr(m[0],"sheetId"), rid:attr(m[0],"r:id"),
+    path: joinPath("xl/", wbRels[attr(m[0],"r:id")].target)
+  }));
+  // Tìm Table có cột "Số hóa đơn"
+  let data = null;
+  for (const sh of sheets){
+    const relPath = sh.path.replace(/([^\/]+)$/, "_rels/$1.rels");
+    const rf = zip.file(relPath); if (!rf) continue;
+    const rels = parseRels(await rf.async("string"));
+    for (const id in rels){
+      if (!/\/table$/.test(rels[id].type)) continue;
+      const tPath = joinPath(sh.path.replace(/[^\/]+$/,""), rels[id].target);
+      const tXml = await zip.file(tPath).async("string");
+      const names = [...tXml.matchAll(/<tableColumn\b[^>]*?name="([^"]*)"/g)].map(m=>xunesc(m[1]));
+      if (!names.some(n => normH(n).startsWith("số hóa đơn"))) continue;
+      const tag = tXml.match(/<table\b[^>]*>/)[0];
+      const ref = parseRef(attr(tag,"ref"));
+      const cols = {}; names.forEach((n,i) => {
+        const h = normH(n);
+        for (const k in FIELD_HEADERS){ const fh = FIELD_HEADERS[k]; if (h===fh || (k==="so" && h.startsWith("số hóa đơn"))) cols[k] = colLet(colIdx(ref.c1)+i); }
+      });
+      const calcF = {}; for (const m of tXml.matchAll(/<tableColumn\b([^>]*?[^\/])>([\s\S]*?)<\/tableColumn>/g)){
+        const f = m[2].match(/<calculatedColumnFormula>([\s\S]*?)<\/calculatedColumnFormula>/); if (f) calcF[colLet(colIdx(ref.c1)+names.indexOf(attr("<x"+m[1]+">","name")))] = xunesc(f[1]);
+      }
+      data = {sheet:sh, tablePath:tPath, tableXml:tXml, tableName:attr(tag,"displayName")||attr(tag,"name"), ref, cols, calcF};
+      break;
+    }
+    if (data) break;
+  }
+  if (!data) throw new Error("Không tìm thấy bảng (Table) có cột “Số hóa đơn / chứng từ” trong file.");
+  const sheetXml = await zip.file(data.sheet.path).async("string");
+  const rows = [];
+  for (const m of sheetXml.matchAll(ROW_RE)){
+    const r = +m[1]; if (r <= data.ref.r1 || r > data.ref.r2) continue;
+    const cells = readCells(m[2], sst);
+    const rec = {r}; for (const k in data.cols) rec[k] = cells[data.cols[k]] ? cells[data.cols[k]].v : null;
+    if (rec.so==null && rec.tien==null) continue;
+    rows.push(rec);
+  }
+  // Sheet bảng kê điều chỉnh đã có (nếu xuất lần trước)
+  let prevAdj = null;
+  const adjSh = sheets.find(s => s.name === ADJ_SHEET);
+  if (adjSh){
+    const ax = await zip.file(adjSh.path).async("string");
+    prevAdj = {rows:[], ky:null};
+    for (const m of ax.matchAll(ROW_RE)){
+      const cells = readCells(m[2], sst); const r = +m[1];
+      const g = c => cells[c] ? cells[c].v : null;
+      if (r===2 && typeof g("A")==="string"){ const k = g("A").match(/Kỳ lập:\s*([^\s—]+)/); if (k) prevAdj.ky = k[1]; }
+      if (r>=6 && typeof g("A")==="number" && g("D")){
+        prevAdj.rows.push({so:String(g("D")), cn:g("B")||"", gh:g("C")||"", ngay: typeof g("E")==="number" ? fromSerial(g("E")) : parseDateVN(g("E")),
+          ky:g("F")||"", ncc:g("G")||"", mst:String(g("H")||""), kykk:g("I")||"", daKK:g("J"), dung:g("K"), note:g("P")||"", src:"sheet"});
+      }
+    }
+  }
+  return {zip, wbXml, wbRels, sst, sheets, data, sheetXml, rows, prevAdj};
+}
+
+// ---------- XLSX ghi ----------
+function cellXml(ref, s, val, f){
+  const sa = s!=null ? ` s="${s}"` : "";
+  if (f) return `<c r="${ref}"${sa}><f>${xesc(f)}</f>${val!=null && val!=="" ? `<v>${val}</v>` : ""}</c>`;
+  if (val==null || val==="") return `<c r="${ref}"${sa}/>`;
+  if (typeof val === "number") return `<c r="${ref}"${sa}><v>${val}</v></c>`;
+  return `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xesc(val)}</t></is></c>`;
+}
+function setCell(rowText, ref, val, f, sOverride){
+  const re = new RegExp(`<c\\b[^>]*?\\br="${ref}"([^>]*?)(?:\\/>|>([\\s\\S]*?)<\\/c>)`);
+  const m = rowText.match(re);
+  if (m){
+    const s = sOverride ?? (m[1].match(/\bs="(\d+)"/)||[])[1];
+    return rowText.replace(m[0], cellXml(ref, s, val, f));
+  }
+  const col = colIdx(ref.match(/[A-Z]+/)[0]);
+  const nc = cellXml(ref, sOverride, val, f);
+  if (/\/>$/.test(rowText) && !/<\/row>$/.test(rowText)) return rowText.replace(/\/>$/, `>${nc}</row>`);
+  const cells = [...rowText.matchAll(CELL_RE)];
+  const after = cells.find(c => colIdx(c[1]) > col);
+  if (after) return rowText.replace(after[0], nc + after[0]);
+  return rowText.replace(/<\/row>$/, nc + "</row>");
+}
+function insertStyleItems(xml, tag, items){
+  const re = new RegExp(`<${tag}\\b([^>]*?)count="(\\d+)"([^>]*)>`);
+  let m = xml.match(re);
+  if (!m){
+    if (tag!=="numFmts") throw new Error("styles.xml thiếu " + tag);
+    xml = xml.replace(/(<styleSheet\b[^>]*>)/, `$1<numFmts count="0"></numFmts>`);
+    m = xml.match(re);
+  }
+  const base = +m[2];
+  xml = xml.replace(m[0], `<${tag}${m[1]}count="${base+items.length}"${m[3]}>`);
+  xml = xml.replace(`</${tag}>`, items.join("") + `</${tag}>`);
+  return {xml, base};
+}
+function addStyles(xml){
+  const F = "Times New Roman";
+  let r = insertStyleItems(xml, "fonts", [
+    `<font><b/><sz val="16"/><color rgb="FF00703C"/><name val="${F}"/><family val="1"/></font>`,
+    `<font><i/><sz val="11"/><color rgb="FF404040"/><name val="${F}"/><family val="1"/></font>`,
+    `<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="${F}"/><family val="1"/></font>`,
+    `<font><sz val="12"/><color rgb="FF000000"/><name val="${F}"/><family val="1"/></font>`,
+    `<font><b/><sz val="12"/><color rgb="FF000000"/><name val="${F}"/><family val="1"/></font>`
+  ]); xml = r.xml; const fT=r.base, fI=r.base+1, fH=r.base+2, fN=r.base+3, fB=r.base+4;
+  r = insertStyleItems(xml, "fills", [
+    `<fill><patternFill patternType="solid"><fgColor rgb="FF00703C"/><bgColor indexed="64"/></patternFill></fill>`,
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/><bgColor indexed="64"/></patternFill></fill>`,
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill>`
+  ]); xml = r.xml; const flH=r.base, flT=r.base+1, flY=r.base+2;
+  const bc = `<color rgb="FFA6A6A6"/>`;
+  r = insertStyleItems(xml, "borders", [`<border><left style="thin">${bc}</left><right style="thin">${bc}</right><top style="thin">${bc}</top><bottom style="thin">${bc}</bottom><diagonal/></border>`]);
+  xml = r.xml; const bT = r.base;
+  const ids = [...xml.matchAll(/numFmtId="(\d+)"/g)].map(m=>+m[1]);
+  const n0 = Math.max(200, ...ids) + 1;
+  r = insertStyleItems(xml, "numFmts", [
+    `<numFmt numFmtId="${n0}" formatCode="+#,##0;[Red]\\-#,##0;0"/>`,
+    `<numFmt numFmtId="${n0+1}" formatCode="dd/mm/yyyy"/>`,
+    `<numFmt numFmtId="${n0+2}" formatCode="#,##0;[Red]\\-#,##0;0"/>`
+  ]); xml = r.xml; const nDiff=n0, nDate=n0+1, nAmt=n0+2;
+  const xf = (num, font, fill, border, h, wrap) =>
+    `<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment${h?` horizontal="${h}"`:""} vertical="center"${wrap?' wrapText="1"':""}/></xf>`;
+  const defs = {
+    title:   xf(0,fT,0,0,"center"),
+    sub:     xf(0,fI,0,0,"center"),
+    boldL:   xf(0,fB,0,0,"left"),
+    boldR:   xf(0,fB,0,0,"right"),
+    pct:     xf(9,fB,flY,bT,"center"),
+    head:    xf(0,fH,flH,bT,"center",1),
+    txt:     xf(0,fN,0,bT,"left",1),
+    txtC:    xf(0,fN,0,bT,"center"),
+    date:    xf(nDate,fN,0,bT,"center"),
+    amt:     xf(nAmt,fN,0,bT,"right"),
+    amtY:    xf(nAmt,fB,flY,bT,"right"),
+    diff:    xf(nDiff,fN,0,bT,"right"),
+    totL:    xf(0,fB,flT,bT,"center"),
+    totA:    xf(nAmt,fB,flT,bT,"right"),
+    totD:    xf(nDiff,fB,flT,bT,"right"),
+    signB:   xf(0,fB,0,0,"center"),
+    signI:   xf(0,fI,0,0,"center"),
+  };
+  const keys = Object.keys(defs);
+  r = insertStyleItems(xml, "cellXfs", keys.map(k=>defs[k])); xml = r.xml;
+  const S = {}; keys.forEach((k,i) => S[k] = r.base + i);
+  return {xml, S};
+}
+
+function buildAdjSheetXml(S, meta, rows){
+  const out = []; const merges = [];
+  const row = (r, cells, ht) => out.push(`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:""}>${cells.join("")}</row>`);
+  const rG = meta.rateG/100, rT = meta.rateT/100;
+  row(1,[cellXml("A1",S.title,"BẢNG KÊ ĐIỀU CHỈNH HÓA ĐƠN DỊCH VỤ NHÀ THẦU TIKTOK")],27); merges.push("A1:P1");
+  row(2,[cellXml("A2",S.sub,`Kỳ lập: ${meta.ky} — Ngày lập: ${meta.ngay}`)]); merges.push("A2:P2");
+  row(3,[cellXml("A3",S.boldL,`Đơn vị: ${meta.company} — MST: ${meta.mst}`)]); merges.push("A3:P3");
+  row(4,[cellXml("L4",S.boldR,"Thuế suất:"), cellXml("M4",S.pct,rG), cellXml("N4",S.pct,rT)]);
+  const H = ["STT","Chi nhánh","Tên gian hàng","Số hóa đơn / chứng từ","Ngày HĐ","Kỳ thuế","Nhà cung cấp","MST","Kỳ đã kê khai",
+    "Số đã kê khai (chưa thuế)","Số đúng theo hóa đơn","Chênh lệch (+ tăng / − giảm)","Thuế GTGT điều chỉnh","Thuế TNDN điều chỉnh","Tổng thuế điều chỉnh","Lý do / Ghi chú"];
+  row(5, H.map((h,i)=>cellXml(colLet(i+1)+"5",S.head,h)), 48);
+  let r = 6; const first = 6;
+  rows.forEach((a,i) => {
+    const diff = (a.dung||0) - (a.daKK||0);
+    const g = Math.round(diff*rG), t = Math.round(diff*rT);
+    row(r, [
+      cellXml(`A${r}`,S.txtC,i+1), cellXml(`B${r}`,S.txtC,a.cn||""), cellXml(`C${r}`,S.txt,a.gh||""), cellXml(`D${r}`,S.txtC,a.so||""),
+      cellXml(`E${r}`,S.date,a.ngay ? toSerial(a.ngay.y,a.ngay.m,a.ngay.d) : ""), cellXml(`F${r}`,S.txtC,a.ky||""),
+      cellXml(`G${r}`,S.txt,a.ncc||""), cellXml(`H${r}`,S.txtC,a.mst||""), cellXml(`I${r}`,S.txtC,a.kykk||""),
+      cellXml(`J${r}`,S.amt,a.daKK??0), cellXml(`K${r}`,S.amtY,a.dung??0),
+      cellXml(`L${r}`,S.diff,diff,`K${r}-J${r}`),
+      cellXml(`M${r}`,S.diff,g,`ROUND(L${r}*$M$4,0)`), cellXml(`N${r}`,S.diff,t,`ROUND(L${r}*$N$4,0)`),
+      cellXml(`O${r}`,S.diff,g+t,`M${r}+N${r}`), cellXml(`P${r}`,S.txt,a.note||"")
+    ], 33);
+    r++;
+  });
+  const last = r-1, tr = r;
+  const sum = k => rows.reduce((s,a)=>{ const d=(a.dung||0)-(a.daKK||0); return s + (k==="J"?(a.daKK||0):k==="K"?(a.dung||0):k==="L"?d:k==="M"?Math.round(d*rG):k==="N"?Math.round(d*rT):Math.round(d*rG)+Math.round(d*rT)); },0);
+  const tc = [cellXml(`A${tr}`,S.totL,"TỔNG CỘNG")];
+  for (let c=2;c<=9;c++) tc.push(cellXml(colLet(c)+tr,S.totL,""));
+  for (const k of ["J","K","L","M","N","O"]) tc.push(cellXml(k+tr, (k==="J"||k==="K")?S.totA:S.totD, sum(k), rows.length?`SUM(${k}${first}:${k}${last})`:"0"));
+  tc.push(cellXml(`P${tr}`,S.totL,""));
+  row(tr, tc, 22); merges.push(`A${tr}:I${tr}`);
+  const d = parseDateVN(meta.ngay) || {d:"…",m:"…",y:"…"};
+  row(tr+2,[cellXml(`M${tr+2}`,S.signI,`${meta.place}, ngày ${pad2(d.d)} tháng ${pad2(d.m)} năm ${d.y}`)]); merges.push(`M${tr+2}:P${tr+2}`);
+  row(tr+3,[cellXml(`B${tr+3}`,S.signB,"NGƯỜI LẬP BIỂU"), cellXml(`G${tr+3}`,S.signB,"KẾ TOÁN TRƯỞNG"), cellXml(`M${tr+3}`,S.signB,"GIÁM ĐỐC")]);
+  merges.push(`B${tr+3}:D${tr+3}`,`G${tr+3}:J${tr+3}`,`M${tr+3}:P${tr+3}`);
+  row(tr+4,[cellXml(`B${tr+4}`,S.signI,"(Ký, ghi rõ họ tên)"), cellXml(`G${tr+4}`,S.signI,"(Ký, ghi rõ họ tên)"), cellXml(`M${tr+4}`,S.signI,"(Ký, họ tên, đóng dấu)")]);
+  merges.push(`B${tr+4}:D${tr+4}`,`G${tr+4}:J${tr+4}`,`M${tr+4}:P${tr+4}`);
+  const widths = [6,11,18,27,12,11,22,13,12,17,17,16,15,15,15,48];
+  const cols = widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:P${tr+4}"/><sheetViews><sheetView workbookViewId="0" zoomScaleNormal="85"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${out.join("")}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.25" footer="0.3"/><pageSetup paperSize="9" scale="60" fitToHeight="0" orientation="landscape"/></worksheet>`;
+}
+
+/* plan = { append:[{cn,gh,so,ngay:{y,m,d},ky,ncc,mst,loai,tien,thue,tt,kykk,ngaykk,gc}],
+            fix:[{r, tien, note}], adj:[...], meta:{ky,ngay,place,company,mst,rateG,rateT} } */
+async function buildOutput(wb, plan){
+  const {zip, data} = wb;
+  let sx = wb.sheetXml, wbXml = wb.wbXml, log = [];
+  const C = data.cols, end0 = data.ref.r2;
+  // 1) Sửa dòng có sẵn
+  for (const fx of plan.fix){
+    const m = sx.match(new RegExp(`<row\\b[^>]*?\\br="${fx.r}"[^>]*?(?:\\/>|>[\\s\\S]*?<\\/row>)`));
+    if (!m) continue;
+    let rt = m[0];
+    const cells = readCells((rt.match(/>([\s\S]*)<\/row>$/)||[])[1], wb.sst);
+    if (C.tien) rt = setCell(rt, C.tien+fx.r, fx.tien);
+    if (C.tong){ const thue = C.thue && typeof cells[C.thue]?.v === "number" ? cells[C.thue].v : 0;
+      const f = (cells[C.tong]?.inner||"").match(/<f>([\s\S]*?)<\/f>/);
+      rt = setCell(rt, C.tong+fx.r, fx.tien + thue, f ? xunesc(f[1]) : null); }
+    if (C.gc && fx.note){ const old = cells[C.gc]?.v ? String(cells[C.gc].v) : "";
+      if (!old.includes(fx.note)) rt = setCell(rt, C.gc+fx.r, old ? old + " | " + fx.note : fx.note); }
+    sx = sx.replace(m[0], rt);
+    log.push(`Sửa dòng ${fx.r} (sheet ${data.sheet.name}): tiền chưa thuế → ${fmtN(fx.tien)}`);
+  }
+  // 2) Thêm dòng mới vào cuối Table
+  let end = end0;
+  if (plan.append.length){
+    const allRows = [...sx.matchAll(ROW_RE)];
+    const below = allRows.filter(m => +m[1] > end0);
+    if (below.some(m => /<(v|f|is)>/.test(m[0]))) throw new Error(`Sheet ${data.sheet.name} có dữ liệu bên dưới bảng (sau dòng ${end0}) – không chèn tự động được.`);
+    for (const b of below) sx = sx.replace(b[0], "");
+    const tpl = allRows.find(m => +m[1] === end0);
+    if (!tpl) throw new Error("Không thấy dòng cuối của bảng để làm mẫu.");
+    const tplOpen = tpl[0].match(/^<row\b[^>]*?(?=\/?>)/)[0];
+    const tplCells = readCells(tpl[2], wb.sst);
+    const maxStt = Math.max(0, ...wb.rows.map(r => typeof r.stt === "number" ? r.stt : 0));
+    const newRows = [];
+    plan.append.forEach((a,i) => {
+      const r = end0 + 1 + i;
+      const vals = {stt:maxStt+1+i, cn:a.cn, gh:a.gh, so:a.so, ngay:a.ngay?toSerial(a.ngay.y,a.ngay.m,a.ngay.d):"", ky:a.ky, ncc:a.ncc,
+        mst:a.mst, loai:a.loai, tien:a.tien, thue:a.thue||0, tt:a.tt, kykk:a.kykk||"", ngaykk:a.ngaykk?toSerial(a.ngaykk.y,a.ngaykk.m,a.ngaykk.d):"", gc:a.gc||""};
+      const byCol = {}; for (const k in C) byCol[C[k]] = k;
+      const colsSet = new Set([...Object.keys(tplCells), ...Object.values(C)]);
+      const cols = [...colsSet].sort((x,y)=>colIdx(x)-colIdx(y));
+      const cells = cols.map(col => {
+        const s = tplCells[col]?.s; const k = byCol[col];
+        let f = null; const tf = (tplCells[col]?.inner||"").match(/<f>([\s\S]+?)<\/f>/);
+        if (tf) f = xunesc(tf[1]).replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${end0}(?!\\d)`,"g"), `$1${r}`);
+        else if (/<f\b/.test(tplCells[col]?.inner||"") && data.calcF[col]) f = data.calcF[col].replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${data.ref.r1+1}(?!\\d)`,"g"), `$1${r}`);
+        let v = k ? vals[k] : null;
+        if (k==="tong") v = (vals.tien||0) + (vals.thue||0);
+        if (f && k!=="tong") v = null;
+        if (k==="mst" && v!=null) v = String(v);
+        return cellXml(col+r, s, v, f);
+      });
+      newRows.push(tplOpen.replace(/\br="\d+"/, `r="${r}"`) + ">" + cells.join("") + "</row>");
+      log.push(`Thêm dòng ${r}: ${a.so} – ${fmtN(a.tien)} (${a.gh||"?"})`);
+    });
+    const tplNow = sx.match(new RegExp(`<row\\b[^>]*?\\br="${end0}"[^>]*?(?:\\/>|>[\\s\\S]*?<\\/row>)`))[0];
+    sx = sx.replace(tplNow, tplNow + newRows.join(""));
+    end = end0 + plan.append.length;
+    // dimension
+    sx = sx.replace(/<dimension ref="([^"]+)"\/>/, (_,ref) => { const p = parseRef(ref); return `<dimension ref="${p.c1}${p.r1}:${p.c2}${Math.max(p.r2,end)}"/>`; });
+    // table ref
+    const newRef = `${data.ref.c1}${data.ref.r1}:${data.ref.c2}${end}`;
+    let tx = data.tableXml.replace(/(<table\b[^>]*?\sref=")[^"]+"/, `$1${newRef}"`).replace(/(<autoFilter\b[^>]*?\sref=")[^"]+"/, `$1${newRef}"`);
+    zip.file(data.tablePath, tx);
+    // print area / defined names của sheet DATA
+    wbXml = wbXml.replace(/<definedName\b([^>]*)>([^<]*)<\/definedName>/g, (all, a, body) => {
+      if (attr("<x"+a+">","localSheetId") !== String(data.sheet.idx)) return all;
+      return `<definedName${a}>${body.replace(new RegExp(`\\$${end0}(?!\\d)`,"g"), "$"+end)}</definedName>`;
+    });
+  }
+  zip.file(data.sheet.path, sx);
+
+  // 3) Sheet bảng kê điều chỉnh
+  if (plan.adj.length){
+    const stFile = "xl/styles.xml";
+    const st = addStyles(await zip.file(stFile).async("string"));
+    zip.file(stFile, st.xml);
+    const sheetXml = buildAdjSheetXml(st.S, plan.meta, plan.adj);
+    const ex = wb.sheets.find(s => s.name === ADJ_SHEET);
+    if (ex){ zip.file(ex.path, sheetXml); log.push(`Cập nhật sheet “${ADJ_SHEET}” (${plan.adj.length} dòng)`); }
+    else {
+      let n = 1; while (zip.file(`xl/worksheets/sheet${n}.xml`)) n++;
+      const path = `xl/worksheets/sheet${n}.xml`;
+      zip.file(path, sheetXml);
+      let relsXml = await zip.file("xl/_rels/workbook.xml.rels").async("string");
+      let rid = 1; while (new RegExp(`Id="rId${rid}"`).test(relsXml)) rid++;
+      relsXml = relsXml.replace("</Relationships>", `<Relationship Id="rId${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/></Relationships>`);
+      zip.file("xl/_rels/workbook.xml.rels", relsXml);
+      const sid = Math.max(...wb.sheets.map(s=>s.sheetId)) + 1;
+      wbXml = wbXml.replace("</sheets>", `<sheet name="${xesc(ADJ_SHEET)}" sheetId="${sid}" r:id="rId${rid}"/></sheets>`);
+      let ct = await zip.file("[Content_Types].xml").async("string");
+      ct = ct.replace("</Types>", `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
+      zip.file("[Content_Types].xml", ct);
+      log.push(`Tạo sheet “${ADJ_SHEET}” (${plan.adj.length} dòng)`);
+    }
+  }
+  // 4) Bỏ calcChain, bật tính lại khi mở
+  if (zip.file("xl/calcChain.xml")){
+    zip.remove("xl/calcChain.xml");
+    let relsXml = await zip.file("xl/_rels/workbook.xml.rels").async("string");
+    relsXml = relsXml.replace(/<Relationship\b[^>]*calcChain[^>]*\/>/, "");
+    zip.file("xl/_rels/workbook.xml.rels", relsXml);
+    let ct = await zip.file("[Content_Types].xml").async("string");
+    ct = ct.replace(/<Override\b[^>]*calcChain[^>]*\/>/, "");
+    zip.file("[Content_Types].xml", ct);
+  }
+  if (/<calcPr\b/.test(wbXml)){ if (!/fullCalcOnLoad/.test(wbXml)) wbXml = wbXml.replace(/<calcPr\b/, `<calcPr fullCalcOnLoad="1"`); }
+  else wbXml = wbXml.replace("</workbook>", `<calcPr fullCalcOnLoad="1"/></workbook>`);
+  zip.file("xl/workbook.xml", wbXml);
+  const out = await zip.generateAsync({type: typeof window === "undefined" ? "nodebuffer" : "blob", compression:"DEFLATE", mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return {out, log};
+}
+
+</script>
+<script>
+// ====================== GIAO DIỆN ======================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const uid = () => Math.random().toString(36).slice(2, 9);
+const FS_OK = typeof window.showDirectoryPicker === "function" && typeof window.showOpenFilePicker === "function";
+const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+
+const st = {
+  books: [],   // {id, name, handle, buf, wb, locked}
+  dirs: [],    // {id, name, handle, files, locked, bookId}
+  filter: "new", dirFilter: "",
+  items: [], adj: [], suggestions: [], dismissed: new Set(), dirtyBooks: new Set()
+};
+
+// ---------- IndexedDB: nhớ file / thư mục cho lần sau ----------
+const idb = {
+  open(){ return new Promise((res,rej)=>{ const r = indexedDB.open("tra-hd-tiktok", 2); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("h")) r.result.createObjectStore("h"); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async get(k){ try{ const db = await this.open(); return await new Promise(res=>{ const q = db.transaction("h").objectStore("h").get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); }); }catch(e){ return null; } },
+  async set(k,v){ try{ const db = await this.open(); db.transaction("h","readwrite").objectStore("h").put(v,k); }catch(e){} }
+};
+function persist(){
+  idb.set("books", st.books.filter(b => b.handle).map(b => ({id:b.id, name:b.name, handle:b.handle})));
+  idb.set("dirs", st.dirs.filter(d => d.handle).map(d => ({id:d.id, name:d.name, handle:d.handle, bookId:d.bookId||""})));
+}
+async function ensurePerm(h, mode){
+  if (!h || !h.queryPermission) return true;
+  const o = {mode}; if (await h.queryPermission(o) === "granted") return true;
+  return (await h.requestPermission(o)) === "granted";
+}
+function msg(t, cls){ const m = $("msg"); m.textContent = t; m.className = "msg" + (cls ? " "+cls : ""); }
+
+// ---------- khởi tạo ----------
+const today = new Date();
+$("kyDC").value = kyOf(today.getMonth()+1, today.getFullYear());
+$("ngayLap").value = fmtDate({d:today.getDate(), m:today.getMonth()+1, y:today.getFullYear()});
+for (const k of ["defCN","defGH","company","companyMST","diaDanh"]){ const v = store.get(k); if (v) $(k).value = v; }
+for (const k of ["company","companyMST","diaDanh"]) $(k).addEventListener("change", () => store.set(k, $(k).value));
+if (!$("company").value) $("setBox").open = true;
+$("fsNote").textContent = FS_OK ? "" : "Trình duyệt này không lưu thẳng vào file được – dùng Chrome/Edge để có đủ tính năng.";
+(async () => {
+  for (const b of (await idb.get("books")) || []) st.books.push({ ...b, wb:null, buf:null, locked:true });
+  for (const d of (await idb.get("dirs")) || []) st.dirs.push({ ...d, files:[], locked:true });
+  renderAll();
+  if (st.books.length || st.dirs.length) msg("Bấm vào các mục 🔒 bên trái để mở lại file / thư mục lần trước.");
+})();
+
+// ---------- File theo dõi ----------
+$("addBook").onclick = async () => {
+  try {
+    if (!FS_OK) return $("inX").click();
+    const hs = await window.showOpenFilePicker({ multiple:true, id:"file-theo-doi",
+      types:[{description:"Excel", accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}] });
+    for (const h of hs){
+      let dup = false; for (const b of st.books) if (b.handle && await b.handle.isSameEntry(h)) dup = true;
+      if (dup) continue;
+      const b = { id:uid(), name:h.name, handle:h, wb:null, buf:null, locked:false };
+      st.books.push(b);
+      await loadBook(b, await h.getFile());
+    }
+    persist(); renderAll();
+  } catch(e){ if (e.name !== "AbortError") msg("Lỗi mở Excel: " + e.message, "err"); }
+};
+$("inX").onchange = async () => {
+  for (const f of $("inX").files){ const b = { id:uid(), name:f.name, handle:null, wb:null, buf:null, locked:false }; st.books.push(b); await loadBook(b, f); }
+  $("inX").value = ""; renderAll();
+};
+async function loadBook(b, file, keepAdj){
+  try {
+    const buf = await file.arrayBuffer();
+    b.wb = await loadWorkbook(buf.slice(0)); b.buf = buf; b.locked = false; b.name = file.name || b.name;
+    if (!keepAdj){
+      st.adj = st.adj.filter(a => a.bookId !== b.id);
+      if (b.wb.prevAdj){ b.wb.prevAdj.rows.forEach(a => st.adj.push({ ...a, bookId:b.id, dirty:false })); if (b.wb.prevAdj.ky) $("kyDC").value = b.wb.prevAdj.ky; }
+    }
+    refreshLookups();
+    if (!keepAdj) msg(`Đã đọc ${b.name}: ${b.wb.rows.length} chứng từ.` + (st.suggestions.length ? ` Có ${st.suggestions.length} gợi ý điều chỉnh ở tab Bảng kê.` : ""));
+  } catch(e){ console.error(e); b.err = e.message; msg(`Lỗi đọc ${b.name}: ${e.message}`, "err"); }
+}
+const loaded = () => st.books.filter(b => b.wb);
+function refreshLookups(){
+  const all = loaded().flatMap(b => b.wb.rows.map(r => ({b, r})));
+  const uniq = k => [...new Set(all.map(x => x.r[k]).filter(Boolean))];
+  $("dlCN").innerHTML = uniq("cn").map(v=>`<option value="${esc(v)}">`).join("");
+  $("dlGH").innerHTML = uniq("gh").map(v=>`<option value="${esc(v)}">`).join("");
+  $("dlSo").innerHTML = all.map(x=>`<option value="${esc(x.r.so)}">${esc(x.b.name)} · ${esc(x.r.gh||"")} · ${fmtN(x.r.tien)}</option>`).join("");
+  buildSuggestions();
+  st.dirs.forEach(d => d.files.forEach(markFile));
+  st.items.forEach(classify);
+}
+$("bookList").onclick = async e => {
+  const el = e.target.closest("[data-b]"); if (!el) return;
+  const b = st.books.find(x => x.id === el.dataset.b); if (!b) return;
+  if (e.target.dataset.act === "del"){
+    if (!confirm(`Bỏ file “${b.name}” khỏi danh sách? (File trên máy không bị xóa)`)) return;
+    st.books = st.books.filter(x => x !== b); st.adj = st.adj.filter(a => a.bookId !== b.id);
+    st.dirs.forEach(d => { if (d.bookId === b.id) d.bookId = ""; });
+    persist(); refreshLookups(); return renderAll();
+  }
+  if (b.locked && b.handle){
+    try { if (await ensurePerm(b.handle, "read")){ await loadBook(b, await b.handle.getFile()); renderAll(); } }
+    catch(err){ msg(`Không mở được ${b.name}: ${err.message}`, "err"); }
+  }
+};
+
+// ---------- Thư mục PDF ----------
+$("addDir").onclick = async () => {
+  try {
+    if (!FS_OK) return $("inD").click();
+    const h = await window.showDirectoryPicker({ id:"thu-muc-pdf" });
+    for (const d of st.dirs) if (d.handle && await d.handle.isSameEntry(h)) return msg("Thư mục này đã có trong danh sách.");
+    const d = { id:uid(), name:h.name, handle:h, files:[], locked:false, bookId:"" };
+    st.dirs.push(d); persist(); await scanDir(d);
+  } catch(e){ if (e.name !== "AbortError") msg("Lỗi kết nối thư mục: " + e.message, "err"); }
+};
+$("inD").onchange = () => {
+  const fs = [...$("inD").files].filter(f => /\.pdf$/i.test(f.name));
+  if (!fs.length){ $("inD").value = ""; return msg("Thư mục không có file PDF."); }
+  const root = (fs[0].webkitRelativePath || "").split("/")[0] || "Thư mục";
+  const d = { id:uid(), name:root, handle:null, files:[], locked:false, bookId:"" };
+  d.files = fs.map(f => ({ name:f.name, path:(f.webkitRelativePath||f.name).split("/").slice(1).join("/") || f.name, file:f, dirId:d.id, checked:false }));
+  st.dirs.push(d); afterScan(d); $("inD").value = "";
+};
+async function scanDir(d){
+  const out = [];
+  async function walk(dir, prefix, depth){
+    for await (const [name, h] of dir.entries()){
+      if (h.kind === "file" && /\.pdf$/i.test(name)) out.push({ name, path: prefix + name, handle:h, dirId:d.id, checked:false });
+      else if (h.kind === "directory" && depth < 4) await walk(h, prefix + name + "/", depth+1);
+    }
+  }
+  msg(`Đang quét ${d.name}…`);
+  await walk(d.handle, "", 0);
+  const old = new Map(d.files.map(f => [f.path, f.checked]));
+  out.forEach(f => f.checked = old.get(f.path) || false);
+  d.files = out; d.locked = false; afterScan(d);
+}
+function afterScan(d){
+  d.files.sort((a,b) => b.path.localeCompare(a.path));
+  d.files.forEach(markFile);
+  renderAll(); msg(`Thư mục “${d.name}”: ${d.files.length} file PDF.`);
+}
+$("dirList").onclick = async e => {
+  const el = e.target.closest("[data-d]"); if (!el) return;
+  const d = st.dirs.find(x => x.id === el.dataset.d); if (!d || e.target.tagName === "SELECT") return;
+  const act = e.target.dataset.act;
+  if (act === "del"){ st.dirs = st.dirs.filter(x => x !== d); if (st.dirFilter === d.id) st.dirFilter = ""; persist(); return renderAll(); }
+  if (act === "re" || d.locked){
+    if (!d.handle) return msg("Thư mục này mở bằng cách tải lên – hãy xóa và thêm lại để quét mới.");
+    try { if (await ensurePerm(d.handle, "read")) await scanDir(d); } catch(err){ msg(`Không mở được ${d.name}: ${err.message}`, "err"); }
+  }
+};
+$("dirList").onchange = e => {
+  const el = e.target.closest("[data-d]"); const d = el && st.dirs.find(x => x.id === el.dataset.d); if (!d) return;
+  d.bookId = e.target.value; persist();
+  st.items.forEach(it => { if (it.dirId === d.id && it.status === "new" && !it.bookManual) it.bookId = pickBook(it); });
+  renderKq(); updateBtns();
+};
+
+function markFile(f){
+  const m = f.name.toUpperCase().match(/[A-Z]{2,8}\d{12,}/);
+  f.so = m ? normInvNo(m[0]) : null;
+  f.hit = f.so ? findHit(f.so) : null;
+  f.done = st.items.some(it => it.path === f.path && it.dirId === f.dirId);
+}
+const allFiles = () => st.dirs.flatMap(d => d.files);
+function visibleFiles(){
+  const q = $("q").value.trim().toLowerCase();
+  return allFiles().filter(f => (!st.dirFilter || f.dirId === st.dirFilter)
+    && (st.filter === "all" || (st.filter === "new" ? !f.hit : !!f.hit)) && (!q || f.path.toLowerCase().includes(q)));
+}
+
+// ---------- render cột trái ----------
+function renderSources(){
+  $("bookList").innerHTML = st.books.length ? st.books.map(b => b.locked
+    ? `<div class="si lock" data-b="${b.id}" title="Bấm để mở lại"><span>🔒</span><div class="n"><div>${esc(b.name)}</div><div class="s">bấm để mở lại</div></div><button class="x" data-act="del" title="Bỏ">×</button></div>`
+    : `<div class="si" data-b="${b.id}"><span>📗</span><div class="n"><div title="${esc(b.name)}">${esc(b.name)}</div><div class="s">${b.wb ? `${b.wb.rows.length} chứng từ` : esc(b.err||"lỗi")}${b.handle ? "" : " · chỉ tải bản sao"}</div></div><button class="x" data-act="del" title="Bỏ">×</button></div>`
+  ).join("") : `<div class="empty-s">Chưa có file theo dõi nào.</div>`;
+  const bookOpts = sel => `<option value="">Ghi vào: tự chọn</option>` + loaded().map(b => `<option value="${b.id}" ${sel===b.id?"selected":""}>→ ${esc(b.name)}</option>`).join("");
+  $("dirList").innerHTML = st.dirs.length ? st.dirs.map(d => d.locked
+    ? `<div class="si lock" data-d="${d.id}" title="Bấm để mở lại"><span>🔒</span><div class="n"><div>${esc(d.name)}</div><div class="s">bấm để mở lại</div></div><button class="x" data-act="del" title="Bỏ">×</button></div>`
+    : `<div class="si" data-d="${d.id}"><span>📁</span><div class="n"><div title="${esc(d.name)}">${esc(d.name)}</div><div class="s">${d.files.length} PDF</div></div>${loaded().length > 1 ? `<select title="File theo dõi nhận hóa đơn mới từ thư mục này">${bookOpts(d.bookId)}</select>` : ""}<button class="link" data-act="re" title="Quét lại">↻</button><button class="x" data-act="del" title="Bỏ">×</button></div>`
+  ).join("") : `<div class="empty-s">Chưa kết nối thư mục nào.</div>`;
+  const df = $("dirFilter"); df.innerHTML = `<option value="">Mọi thư mục</option>` + st.dirs.filter(d=>!d.locked).map(d => `<option value="${d.id}" ${st.dirFilter===d.id?"selected":""}>${esc(d.name)}</option>`).join("");
+  $("defBook").innerHTML = `<option value="">File đích: tự chọn</option>` + loaded().map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  $("defBook").value = store.get("defBook") && loaded().some(b => b.id === store.get("defBook")) ? store.get("defBook") : "";
+}
+function renderFiles(){
+  const vf = visibleFiles(), n = allFiles().length, multi = loaded().length > 1, multiDir = st.dirs.length > 1;
+  if (!n) $("flist").innerHTML = `<div class="empty">Bấm <b>+ Thêm</b> ở mục Thư mục PDF để chọn nơi chứa hóa đơn.</div>`;
+  else if (!vf.length) $("flist").innerHTML = `<div class="empty">Không có file phù hợp bộ lọc.</div>`;
+  else {
+    const dirName = id => (st.dirs.find(d => d.id === id) || {}).name || "";
+    $("flist").innerHTML = vf.slice(0, 800).map(f => {
+      const key = f.dirId + "|" + f.path;
+      const b = !loaded().length ? "" : f.hit ? `<span class="badge b-same" title="${esc(f.hit.book.name)} – dòng ${f.hit.row.r}">Đã có</span>` : `<span class="badge b-new">Chưa có</span>`;
+      const sub = f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : "";
+      const parts = [multiDir ? dirName(f.dirId) : "", sub, f.hit && multi ? f.hit.book.name : "", f.done ? "đã tra" : ""].filter(Boolean);
+      return `<label class="fi"><input type="checkbox" data-key="${esc(key)}" ${f.checked?"checked":""}><div class="n"><div title="${esc(f.path)}">${esc(f.name)}</div>${parts.length?`<div class="p">${esc(parts.join(" · "))}</div>`:""}</div>${b}</label>`;
+    }).join("") + (vf.length > 800 ? `<div class="empty">… còn ${vf.length-800} file, hãy lọc bớt.</div>` : "");
+  }
+  const nSel = allFiles().filter(f => f.checked).length;
+  $("btnTra").disabled = !nSel; $("btnTra").textContent = nSel ? `Tra dữ liệu (${nSel})` : "Tra dữ liệu";
+  $("chkAll").checked = vf.length > 0 && vf.every(f => f.checked);
+}
+$("flist").onchange = e => { const k = e.target.dataset.key; if (k == null) return; const f = allFiles().find(f => f.dirId + "|" + f.path === k); if (f){ f.checked = e.target.checked; renderFiles(); } };
+$("chkAll").onchange = e => { visibleFiles().forEach(f => f.checked = e.target.checked); renderFiles(); };
+$("q").oninput = renderFiles;
+$("dirFilter").onchange = e => { st.dirFilter = e.target.value; renderFiles(); };
+$("seg").onclick = e => { const f = e.target.dataset.f; if (!f) return; st.filter = f; [...$("seg").children].forEach(b => b.classList.toggle("on", b.dataset.f === f)); renderFiles(); };
+
+// ---------- tra cứu ----------
+function findHit(so){
+  if (!so) return null;
+  const n = normInvNo(so), d = digitsOf(so);
+  for (const b of loaded()){ const r = b.wb.rows.find(r => normInvNo(r.so) === n); if (r) return {book:b, row:r}; }
+  if (d.length >= 12) for (const b of loaded()){ const r = b.wb.rows.find(r => digitsOf(r.so) === d); if (r) return {book:b, row:r}; }
+  return null;
+}
+function suppliersMap(){ const m = {}; for (const b of loaded()) for (const r of b.wb.rows) if (r.mst && r.ncc) m[String(r.mst).trim()] = r.ncc; return m; }
+function pickBook(it){
+  const L = loaded(); if (!L.length) return "";
+  if (it.bookManual && L.some(b => b.id === it.bookId)) return it.bookId;
+  const d = st.dirs.find(x => x.id === it.dirId);
+  if (d && d.bookId && L.some(b => b.id === d.bookId)) return d.bookId;
+  const def = $("defBook").value; if (def) return def;
+  if (it.gh){ const b = L.find(b => b.wb.rows.some(r => r.gh === it.gh)); if (b) return b.id; }
+  return L[0].id;
+}
+
+$("btnTra").onclick = async () => {
+  const sel = allFiles().filter(f => f.checked); if (!sel.length) return;
+  $("btnTra").disabled = true;
+  if (!window.pdfjsLib){ msg("Đang tải thư viện đọc PDF…"); await new Promise(res => window.addEventListener("pdfjs-ready", res, {once:true})); }
+  showTab("kq");
+  const sup = suppliersMap(); let n = 0;
+  for (const f of sel){
+    msg(`Đang đọc ${++n}/${sel.length}: ${f.name}`);
+    st.items = st.items.filter(it => !(it.path === f.path && it.dirId === f.dirId));
+    const it = { id:uid(), path:f.path, dirId:f.dirId, file:f.name, include:true };
+    st.items.push(it);
+    try {
+      const file = f.handle ? await f.handle.getFile() : f.file;
+      const p = parseInvoiceText(await pdfToText(new Uint8Array(await file.arrayBuffer())), f.name, {suppliers:sup});
+      Object.assign(it, { so:p.so||"", ngay:p.ngay, ncc:p.ncc||"", mst:p.mst||"", tien:p.sub, thue:p.tax||0, lines:p.lines, warn:p.warn, goc:p.goc,
+        loai: p.isCN ? "Điều chỉnh giảm" : "Hóa đơn", cn:$("defCN").value, gh:$("defGH").value, tt:$("defTT").value });
+      const goc = p.goc ? findHit(p.goc) : null;
+      if (p.ngay) it.ky = p.isCN ? (goc && goc.row.ky ? goc.row.ky : prevKy(p.ngay.m, p.ngay.y)) : kyOf(p.ngay.m, p.ngay.y);
+      if (p.isCN && p.goc) it.gc = `Điều chỉnh giảm cho HĐ gốc ${p.goc}` + (goc && typeof goc.row.ngay === "number" ? ` (${fmtDate(fromSerial(goc.row.ngay))})` : "");
+      if (goc){ if (!it.cn) it.cn = goc.row.cn; if (!it.gh) it.gh = goc.row.gh; it.bookId = goc.book.id; it.bookManual = true; }
+    } catch(e){ console.error(e); Object.assign(it, { warn:["Không đọc được PDF: " + e.message], so:f.so || "" }); }
+    if (!it.bookId) it.bookId = pickBook(it);
+    f.checked = false;
+  }
+  allFiles().forEach(markFile);
+  st.items.forEach(classify);
+  renderAll();
+  const c = k => st.items.filter(i => i.status === k).length;
+  msg(`Tra xong ${sel.length} file: ${c("new")} mới · ${c("same")} đã có khớp · ${c("diff")} lệch · ${c("err")} cần nhập tay.`, "ok");
+};
+
+function classify(it){
+  if (it.so == null && !it.warn) return;
+  const idx = st.items.indexOf(it);
+  const dupe = st.items.some((o,j) => j < idx && o.so && normInvNo(o.so) === normInvNo(it.so));
+  const hit = findHit(it.so); it.hit = hit;
+  if (!it.so || it.tien == null) it.status = "err";
+  else if (dupe) it.status = "dup";
+  else if (!hit) it.status = "new";
+  else if (Math.round(hit.row.tien) === Math.round(it.tien)) it.status = "same";
+  else it.status = "diff";
+  if (it.status === "new" && !loaded().some(b => b.id === it.bookId)) it.bookId = pickBook(it);
+  if (it.status === "diff"){
+    const ex = st.adj.find(a => a.bookId === hit.book.id && normInvNo(a.so) === normInvNo(hit.row.so));
+    if (ex){ if (ex.dung !== it.tien){ ex.dung = it.tien; ex.dirty = true; } }
+    else st.adj.push(adjFromRow(hit.book, hit.row, hit.row.tien, it.tien, "Nhập sai số tiền – đối chiếu với hóa đơn PDF"));
+  }
+}
+
+// ---------- tab Kết quả ----------
+const BADGE = { new:["b-new","Mới – sẽ thêm"], same:["b-same","Đã có – khớp"], diff:["b-diff","Lệch số tiền"], err:["b-err","Cần nhập tay"], dup:["b-dup","Trùng"] };
+function renderKq(){
+  $("nKq").textContent = st.items.length;
+  if (!st.items.length){ $("kq").innerHTML = `<div class="empty">Chọn file PDF bên trái rồi bấm <b>Tra dữ liệu</b>.</div>`; return; }
+  const L = loaded(), multi = L.length > 1;
+  const rows = st.items.map(it => {
+    const [bc, bt] = BADGE[it.status] || ["b-wait","Đang đọc…"];
+    const ed = it.status === "new" || it.status === "err";
+    const show = k => k==="tien"||k==="thue" ? fmtN(it[k]) : k==="ngay" ? fmtDate(it[k]) : (it[k] ?? "");
+    const inp = (k, cls, list) => ed ? `<input type="text" data-id="${it.id}" data-k="${k}" class="${cls||""}" ${list?`list="${list}"`:""} value="${esc(show(k))}">` : esc(show(k));
+    let note = "";
+    if (it.hit && (it.status === "diff" || it.status === "same")){
+      const where = (multi ? it.hit.book.name + " · " : "") + `dòng ${it.hit.row.r}`;
+      note = it.status === "diff" ? `${esc(where)}: ${fmtN(it.hit.row.tien)} · chênh <b class="neg">${fmtN(it.tien - it.hit.row.tien)}</b> → đã đưa vào bảng kê` : `${esc(where)} · ${esc(it.hit.row.gh||"")}`;
+    }
+    if (it.warn && it.warn.length) note += `<span style="color:var(--amb)"> ⚠ ${it.warn.map(esc).join(" · ")}</span>`;
+    const tip = it.lines && it.lines.length ? ` title="${esc(it.lines.map(l => l.desc + ": " + fmtN(l.excl)).join("\n"))}"` : "";
+    const bookCell = !multi ? "" : `<td>${it.status === "new" ? `<select data-id="${it.id}" data-k="bookId">${L.map(b => `<option value="${b.id}" ${it.bookId===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select>` : `<span class="s">${esc(it.hit ? it.hit.book.name : "")}</span>`}</td>`;
+    return `<tr>
+      <td>${it.status==="new" ? `<input type="checkbox" data-id="${it.id}" data-k="include" ${it.include?"checked":""} title="Thêm vào file theo dõi">` : ""}</td>
+      <td><span class="badge ${bc}">${bt}</span></td>
+      <td${tip}>${inp("so","")}<div class="s">${note || esc(it.file)}</div></td>
+      <td>${inp("ngay","w-m")}</td><td>${inp("ky","w-s")}</td>
+      <td>${esc(it.ncc||"")}<div class="s">${esc(it.mst||"")}</div></td>
+      <td>${ed ? `<select data-id="${it.id}" data-k="loai">${["Hóa đơn","Điều chỉnh giảm","Điều chỉnh tăng"].map(o=>`<option ${it.loai===o?"selected":""}>${o}</option>`).join("")}</select>` : esc(it.loai||"")}</td>
+      <td class="r">${inp("tien","w-m num")}</td>
+      <td>${ed ? inp("cn","w-s","dlCN") : esc(it.hit?.row.cn||"")}</td>
+      <td>${ed ? inp("gh","w-l","dlGH") : esc(it.hit?.row.gh||"")}</td>
+      ${bookCell}
+      <td><button class="x" data-del="${it.id}" title="Bỏ">×</button></td></tr>`;
+  }).join("");
+  $("kq").innerHTML = `<table><thead><tr><th></th><th>Trạng thái</th><th>Số HĐ / chứng từ</th><th>Ngày</th><th>Kỳ thuế</th><th>Nhà cung cấp</th><th>Loại</th><th class="r">Tiền chưa thuế</th><th>Chi nhánh</th><th>Gian hàng</th>${multi?"<th>Ghi vào file</th>":""}<th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+$("kq").onchange = e => {
+  const t = e.target, it = st.items.find(i => i.id === t.dataset.id); if (!it) return;
+  const k = t.dataset.k;
+  if (k === "include") it.include = t.checked;
+  else if (k === "bookId"){ it.bookId = t.value; it.bookManual = true; }
+  else if (k === "tien" || k === "thue") it[k] = parseMoney(t.value);
+  else if (k === "ngay") it.ngay = parseDateVN(t.value);
+  else it[k] = t.value.trim();
+  if (k === "gh" && !it.bookManual) it.bookId = pickBook(it);
+  if (k === "so" || k === "tien" || k === "gh"){ classify(it); renderAll(); } else updateBtns();
+};
+$("kq").onclick = e => { const id = e.target.dataset.del; if (!id) return; st.items = st.items.filter(i => i.id !== id); allFiles().forEach(markFile); st.items.forEach(classify); renderAll(); };
+$("applyDef").onclick = () => {
+  store.set("defCN", $("defCN").value); store.set("defGH", $("defGH").value); store.set("defBook", $("defBook").value);
+  st.items.forEach(it => { if (it.status === "new" || it.status === "err"){ it.cn = $("defCN").value; it.gh = $("defGH").value; it.tt = $("defTT").value; it.bookManual = false; it.bookId = pickBook(it); } });
+  renderAll();
+};
+$("clearKq").onclick = () => { st.items = []; allFiles().forEach(markFile); renderAll(); };
+
+// ---------- Bảng kê điều chỉnh ----------
+function buildSuggestions(){
+  st.suggestions = [];
+  for (const b of loaded()) for (const r of b.wb.rows){
+    const m = String(r.gc||"").match(/(?:đã tính|kê khai|đã khai)\s*([\d.,]+)[^\d]*?(?:hóa đơn gốc|hđ gốc|đúng|thực tế)\s*([\d.,]+)/i);
+    if (!m) continue;
+    const daKK = parseMoney(m[1]), dung = parseMoney(m[2]);
+    if (daKK !== dung && r.tien === daKK) st.suggestions.push({book:b, row:r, daKK, dung, key:b.id + ":" + r.r});
+  }
+}
+function adjFromRow(b, r, daKK, dung, note){
+  return { bookId:b.id, so:r.so, cn:r.cn||"", gh:r.gh||"", ngay: typeof r.ngay === "number" ? fromSerial(r.ngay) : null, ky:r.ky||"", ncc:r.ncc||"", mst:String(r.mst||""),
+    kykk:r.kykk||"", daKK, dung, note: note || "Nhập sai số tiền khi kê khai", r:r.r, dirty:true };
+}
+function rates(){ return { g: parseFloat(String($("rateG").value).replace(",", ".")) || 0, t: parseFloat(String($("rateT").value).replace(",", ".")) || 0 }; }
+function renderBk(){
+  $("nBk").textContent = st.adj.length;
+  const multi = loaded().length > 1;
+  const sg = st.suggestions.filter(s => !st.dismissed.has(s.key) && !st.adj.some(a => a.bookId === s.book.id && normInvNo(a.so) === normInvNo(s.row.so)));
+  $("suggs").innerHTML = sg.map(s => `<div class="sugg"><div class="t">💡 <b>${esc(s.row.so)}</b> · ${esc(s.row.gh||"")}${multi?` · ${esc(s.book.name)}`:""} — ghi chú: đã kê khai <b>${fmtN(s.daKK)}</b>, hóa đơn gốc <b>${fmtN(s.dung)}</b> (chênh <span class="neg">${fmtN(s.dung-s.daKK)}</span>)</div>
+    <button data-sg="${esc(s.key)}">Thêm vào bảng kê</button><button class="x" data-sgx="${esc(s.key)}" title="Ẩn">×</button></div>`).join("");
+  const {g, t} = rates();
+  if (!st.adj.length){ $("bk").innerHTML = `<div class="empty">Chưa có dòng điều chỉnh. Hóa đơn tra ra bị lệch sẽ tự vào đây, hoặc thêm tay bên dưới.</div>`; updateBtns(); return; }
+  const tot = {da:0,dung:0,d:0,g:0,t:0};
+  const sgn = v => (v>0?"+":"") + fmtN(v), cls = v => v<0 ? "neg" : v>0 ? "pos" : "";
+  let html = "";
+  const groups = st.books.filter(b => st.adj.some(a => a.bookId === b.id));
+  for (const b of groups){
+    if (multi || groups.length > 1) html += `<tr class="grp"><td colspan="11">📗 ${esc(b.name)}</td></tr>`;
+    st.adj.forEach((a,i) => {
+      if (a.bookId !== b.id) return;
+      const d = (a.dung||0) - (a.daKK||0), tg = Math.round(d*g/100), tt = Math.round(d*t/100);
+      tot.da += a.daKK||0; tot.dung += a.dung||0; tot.d += d; tot.g += tg; tot.t += tt;
+      html += `<tr><td>${st.adj.filter((x,j) => j <= i && x.bookId === b.id).length}</td><td><b>${esc(a.so)}</b><div class="s">${esc(a.gh)} · ${esc(fmtDate(a.ngay))} · kỳ ${esc(a.ky)}</div></td>
+        <td><input type="text" class="w-s" data-i="${i}" data-k="kykk" value="${esc(a.kykk)}"></td>
+        <td class="r"><input type="text" class="w-m num" data-i="${i}" data-k="daKK" value="${fmtN(a.daKK)}"></td>
+        <td class="r"><input type="text" class="w-m num" style="background:#fff8e1" data-i="${i}" data-k="dung" value="${fmtN(a.dung)}"></td>
+        <td class="r ${cls(d)}"><b>${sgn(d)}</b></td><td class="r ${cls(tg)}">${sgn(tg)}</td><td class="r ${cls(tt)}">${sgn(tt)}</td><td class="r ${cls(tg+tt)}"><b>${sgn(tg+tt)}</b></td>
+        <td><input type="text" data-i="${i}" data-k="note" value="${esc(a.note)}" style="min-width:200px"></td>
+        <td><button class="x" data-adel="${i}" title="Xóa">×</button></td></tr>`;
+    });
+  }
+  $("bk").innerHTML = `<table><thead><tr><th>#</th><th>Số HĐ / chứng từ</th><th>Kỳ đã KK</th><th class="r">Số đã kê khai</th><th class="r">Số đúng theo HĐ</th><th class="r">Chênh lệch</th><th class="r">GTGT ${g}%</th><th class="r">TNDN ${t}%</th><th class="r">Tổng thuế ĐC</th><th>Lý do</th><th></th></tr></thead>
+    <tbody>${html}</tbody><tfoot><tr><td colspan="3">TỔNG CỘNG</td><td class="r">${fmtN(tot.da)}</td><td class="r">${fmtN(tot.dung)}</td><td class="r">${sgn(tot.d)}</td><td class="r">${sgn(tot.g)}</td><td class="r">${sgn(tot.t)}</td><td class="r">${sgn(tot.g+tot.t)}</td><td colspan="2"></td></tr></tfoot></table>`;
+  updateBtns();
+}
+$("suggs").onclick = e => {
+  const d = e.target.dataset;
+  if (d.sg){ const s = st.suggestions.find(x => x.key === d.sg); if (s){ st.adj.push(adjFromRow(s.book, s.row, s.daKK, s.dung, `Nhập sai số tiền: đã kê khai ${fmtN(s.daKK)}, hóa đơn gốc ${fmtN(s.dung)}`)); renderBk(); } }
+  if (d.sgx){ st.dismissed.add(d.sgx); renderBk(); }
+};
+$("bk").onchange = e => { const i = e.target.dataset.i; if (i == null) return; const a = st.adj[+i], k = e.target.dataset.k; a[k] = (k==="daKK"||k==="dung") ? parseMoney(e.target.value) : e.target.value; a.dirty = true; renderBk(); };
+$("bk").onclick = e => { if (e.target.dataset.adel != null){ const [a] = st.adj.splice(+e.target.dataset.adel, 1); if (a) st.dirtyBooks.add(a.bookId); renderBk(); } };
+["rateG","rateT"].forEach(id => $(id).oninput = renderBk);
+$("addAdj").onclick = () => {
+  const so = $("addSo").value.trim(); if (!so) return;
+  const h = findHit(so); if (!h) return msg("Không thấy số hóa đơn này trong các file theo dõi.", "err");
+  if (st.adj.some(a => a.bookId === h.book.id && normInvNo(a.so) === normInvNo(h.row.so))) return msg("Hóa đơn này đã có trong bảng kê.", "err");
+  st.adj.push(adjFromRow(h.book, h.row, h.row.tien, h.row.tien, "")); $("addSo").value = ""; showTab("bk"); renderBk();
+};
+
+// ---------- chung ----------
+function showTab(t){ document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t)); $("pKq").classList.toggle("hidden", t!=="kq"); $("pBk").classList.toggle("hidden", t!=="bk"); }
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showTab(b.dataset.t); };
+function changedBooks(){
+  return loaded().map(b => ({ b, append: st.items.filter(it => it.status === "new" && it.include && it.bookId === b.id), adj: st.adj.filter(a => a.bookId === b.id) }))
+    .filter(x => x.append.length || x.adj.some(a => a.dirty) || st.dirtyBooks.has(x.b.id));
+}
+function updateBtns(){
+  const ch = changedBooks();
+  $("btnDl").disabled = !ch.length;
+  const canSave = ch.filter(x => x.b.handle);
+  $("btnSave").disabled = !canSave.length;
+  $("btnSave").textContent = canSave.length > 1 ? `Lưu vào ${canSave.length} file Excel` : "Lưu vào file Excel";
+  $("btnDl").textContent = ch.length > 1 ? `Tải ${ch.length} bản sao` : "Tải bản sao";
+}
+function renderAll(){ renderSources(); renderFiles(); renderKq(); renderBk(); updateBtns(); }
+
+// ---------- Xuất / Lưu ----------
+async function makeOutput(x){
+  const wb = await loadWorkbook(x.b.buf.slice(0));
+  const {g, t} = rates();
+  const plan = {
+    append: x.append.map(it => ({cn:it.cn, gh:it.gh, so:it.so, ngay:it.ngay, ky:it.ky, ncc:it.ncc, mst:it.mst, loai:it.loai, tien:it.tien, thue:it.thue||0, tt:it.tt, gc:it.gc})),
+    fix: [], adj: x.adj.map(a => ({...a})),
+    meta: { ky:$("kyDC").value.trim(), ngay:$("ngayLap").value.trim(), place:$("diaDanh").value.trim(), company:$("company").value.trim(), mst:$("companyMST").value.trim(), rateG:g, rateT:t }
+  };
+  if ($("fixData").checked) for (const a of x.adj){
+    const r = wb.rows.find(y => normInvNo(y.so) === normInvNo(a.so));
+    if (r && a.dung != null && r.tien !== a.dung) plan.fix.push({ r:r.r, tien:a.dung, note:`ĐC kỳ ${plan.meta.ky}: đã KK ${fmtN(a.daKK)} → đúng ${fmtN(a.dung)} (xem sheet ${ADJ_SHEET})` });
+  }
+  return buildOutput(wb, plan);
+}
+function checkMissing(list){
+  const miss = list.flatMap(x => x.append).filter(it => !it.gh || !it.cn);
+  return !miss.length || confirm(`${miss.length} hóa đơn mới chưa có Chi nhánh / Gian hàng. Vẫn tiếp tục?`);
+}
+$("btnDl").onclick = async () => {
+  const ch = changedBooks(); if (!ch.length || !checkMissing(ch)) return;
+  const done = [];
+  for (const x of ch){
+    try {
+      const r = await makeOutput(x);
+      const name = x.b.name.replace(/\.xlsx$/i, "") + "_capnhat.xlsx";
+      const url = URL.createObjectURL(r.out); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      done.push(`✔ ${name}: ${r.log.join(" · ")}`);
+    } catch(e){ console.error(e); done.push(`✖ ${x.b.name}: ${e.message}`); }
+  }
+  msg(done.join("\n"), done.some(d => d.startsWith("✖")) ? "err" : "ok");
+};
+$("btnSave").onclick = async () => {
+  const ch = changedBooks().filter(x => x.b.handle); if (!ch.length || !checkMissing(ch)) return;
+  if (!confirm(`Ghi kết quả vào ${ch.map(x => "“" + x.b.name + "”").join(", ")}?\n\nNhớ ĐÓNG các file này trong Excel trước khi lưu.`)) return;
+  const done = [];
+  for (const x of ch){
+    try {
+      const r = await makeOutput(x);
+      if (!(await ensurePerm(x.b.handle, "readwrite"))){ done.push(`✖ ${x.b.name}: chưa được cấp quyền ghi`); continue; }
+      const w = await x.b.handle.createWritable(); await w.write(r.out); await w.close();
+      await loadBook(x.b, await x.b.handle.getFile(), true);
+      x.adj.forEach(a => a.dirty = false); st.dirtyBooks.delete(x.b.id);
+      done.push(`✔ ${x.b.name}: ${r.log.join(" · ")}`);
+    } catch(e){
+      console.error(e);
+      done.push(`✖ ${x.b.name}: ` + (/lock|in use|NoModification|InvalidState|being used/i.test(e.name + e.message) ? "file đang mở trong Excel – đóng file rồi lưu lại" : e.message));
+    }
+  }
+  refreshLookups(); renderAll();
+  msg(done.join("\n"), done.some(d => d.startsWith("✖")) ? "err" : "ok");
+};
+renderAll();
+
+</script>
 </body>
 </html>

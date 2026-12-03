@@ -26,14 +26,7 @@ Lần sau mở lại trang, các file/thư mục đã dùng hiện biểu tượ
 
 ## Cấu trúc
 
-```
-index.html      giao diện
-css/style.css   kiểu dáng
-js/core.js      đọc PDF, đọc/ghi .xlsx (không phụ thuộc giao diện)
-js/app.js       xử lý giao diện
-```
-
-Thư viện dùng qua CDN: [pdf.js](https://mozilla.github.io/pdf.js/), [JSZip](https://stuk.github.io/jszip/).
+Toàn bộ nằm trong một file `index.html` (giao diện, kiểu dáng, xử lý). Thư viện dùng qua CDN: [pdf.js](https://mozilla.github.io/pdf.js/), [JSZip](https://stuk.github.io/jszip/).
 
 ## Yêu cầu file theo dõi
 
