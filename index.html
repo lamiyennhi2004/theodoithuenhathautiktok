@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theo dõi thuế nhà thầu TikTok</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script type="module">
+  import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+  window.pdfjsLib = pdfjsLib;
+  window.dispatchEvent(new Event("pdfjs-ready"));
+</script>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">Theo dõi thuế nhà thầu TikTok</div>
+  <div class="s">Dữ liệu chỉ xử lý trên máy bạn — không gửi lên mạng.</div>
+  <div class="sp"></div>
+  <span class="s" id="fsNote"></span>
+</div>
+
+<div class="wrap">
+  <aside>
+    <div class="src">
+      <div class="src-hd"><span>📗 File theo dõi</span><button class="link" id="addBook">+ Thêm</button></div>
+      <div id="bookList"></div>
+      <div class="src-hd"><span>📁 Thư mục PDF</span><button class="link" id="addDir">+ Thêm</button></div>
+      <div id="dirList"></div>
+    </div>
+    <div class="aside-hd">
+      <input type="text" id="q" placeholder="🔍 Tìm tên file / số hóa đơn">
+      <div style="display:flex;gap:6px">
+        <div class="seg" id="seg" style="flex:1"><button data-f="new" class="on">Chưa có</button><button data-f="in">Đã có</button><button data-f="all">Tất cả</button></div>
+        <select id="dirFilter" style="max-width:120px"><option value="">Mọi thư mục</option></select>
+      </div>
+    </div>
+    <div class="flist" id="flist"></div>
+    <div class="aside-ft">
+      <label class="s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="chkAll"> Chọn hết</label>
+      <div class="sp"></div>
+      <button class="pri" id="btnTra" disabled>Tra dữ liệu</button>
+    </div>
+    <input type="file" id="inX" accept=".xlsx" multiple class="hidden">
+    <input type="file" id="inD" webkitdirectory multiple class="hidden">
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <button class="tab on" data-t="kq">Kết quả tra<span class="cnt" id="nKq">0</span></button>
+      <button class="tab" data-t="bk">Bảng kê điều chỉnh<span class="cnt" id="nBk">0</span></button>
+    </div>
+
+    <div class="pane" id="pKq">
+      <div class="bar">
+        Mặc định cho dòng mới:
+        <select id="defBook" title="Ghi vào file theo dõi"><option value="">File đích: tự chọn</option></select>
+        <input type="text" id="defCN" list="dlCN" placeholder="Chi nhánh" class="w-m">
+        <input type="text" id="defGH" list="dlGH" placeholder="Gian hàng" class="w-l">
+        <select id="defTT"><option>CHƯA KÊ KHAI</option><option>ĐÃ KÊ KHAI</option><option>KHÔNG KÊ KHAI</option></select>
+        <button id="applyDef">Áp dụng</button>
+        <span class="sp"></span>
+        <button id="clearKq">Xóa kết quả</button>
+      </div>
+      <div class="card" id="kq"></div>
+    </div>
+
+    <div class="pane hidden" id="pBk">
+      <div id="suggs"></div>
+      <details class="set" id="setBox">
+        <summary>Thông tin bảng kê</summary>
+        <div class="grid">
+          <label class="f">Kỳ lập<input type="text" id="kyDC" class="w-m"></label>
+          <label class="f">Ngày lập<input type="text" id="ngayLap" class="w-m"></label>
+          <label class="f">Địa danh<input type="text" id="diaDanh" class="w-m" placeholder="VD: Cần Thơ"></label>
+          <label class="f">GTGT (%)<input type="text" id="rateG" class="w-s num" value="10"></label>
+          <label class="f">TNDN (%)<input type="text" id="rateT" class="w-s num" value="5"></label>
+          <label class="f" style="flex:1;min-width:260px">Tên đơn vị<input type="text" id="company" placeholder="Tên công ty in trên bảng kê"></label>
+          <label class="f">MST<input type="text" id="companyMST" class="w-m"></label>
+          <label class="s" style="display:flex;gap:6px;align-items:center;width:100%"><input type="checkbox" id="fixData" checked> Sửa luôn số tiền trong sheet DATA theo số đúng (số cũ ghi vào Ghi chú)</label>
+        </div>
+      </details>
+      <div class="card" id="bk"></div>
+      <div class="bar" style="margin-top:10px">
+        <input type="text" id="addSo" list="dlSo" placeholder="Số hóa đơn cần điều chỉnh" style="min-width:280px">
+        <button id="addAdj">+ Thêm dòng</button>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="msg" id="msg">Thêm file theo dõi và thư mục PDF ở cột bên trái để bắt đầu.</div>
+      <button id="btnDl" disabled>Tải bản sao</button>
+      <button class="pri" id="btnSave" disabled>Lưu vào file Excel</button>
+    </div>
+  </main>
+</div>
+
+<datalist id="dlCN"></datalist><datalist id="dlGH"></datalist><datalist id="dlSo"></datalist>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
