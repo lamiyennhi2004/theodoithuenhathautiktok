@@ -270,6 +270,7 @@ button{white-space:nowrap}
 
     <div class="pane hidden" id="pTq">
       <div class="bar" style="color:var(--ink)">
+        <label class="f">Xem theo<select id="tqBy"><option value="ky">Kỳ thuế</option><option value="kykk">Kỳ kê khai</option></select></label>
         <label class="f">Năm<select id="tqYear"></select></label>
         <label class="f">Phạm vi<select id="tqScope"><option value="">Gộp tất cả chi nhánh</option></select></label>
         <label class="f">Nhà thầu<select id="tqNcc"><option value="">TikTok + Meta</option><option value="tiktok">Chỉ TikTok</option><option value="meta">Chỉ Meta</option></select></label>
@@ -285,7 +286,7 @@ button{white-space:nowrap}
       </div>
       <div class="kk-sum" id="tqKpi"></div>
       <div class="card" style="padding:14px 16px 8px;margin-bottom:12px">
-        <div class="b" style="margin-bottom:2px">Thuế nhà thầu theo kỳ thuế (GTGT + TNDN)</div>
+        <div class="b" style="margin-bottom:2px" id="tqTitle">Thuế nhà thầu theo kỳ thuế (GTGT + TNDN)</div>
         <div class="legend" id="tqLegend"></div>
         <div id="tqChart" class="tq-chart"></div>
       </div>
@@ -2305,6 +2306,7 @@ for (const k of TQ_FIELDS){ const v = store.get(k); if (v != null) $(k).value = 
 if (store.get("tqNet") === "0") $("tqNet").checked = false;
 $("tqNet").onchange = () => { store.set("tqNet", $("tqNet").checked ? "1" : "0"); renderTq(); };
 ["tqYear","tqScope","tqNcc"].forEach(id => $(id).onchange = renderTq);
+$("tqBy").value = store.get("tqBy") || "ky"; $("tqBy").onchange = () => { store.set("tqBy", $("tqBy").value); renderTq(); };
 const pctv = id => (parseFloat(String($(id).value).replace(",", ".")) || 0) / 100;
 function tqRows(){
   const out = [];
@@ -2320,7 +2322,11 @@ function tqRows(){
       const st0 = r.tt === "ĐÃ KÊ KHAI" ? "done" : "plan";
       const cn = kind === "meta" ? prefix : String(r.cn || prefix).trim();
       const ncc = kind === "meta" ? "Meta" : /tokgistic/i.test(r.ncc || "") ? "Tokgistic" : "TikTok";
-      out.push({ kind, ky, year: +ky.slice(4), cn, ncc, tien: r.tien, st: st0, hasTT, book: b.name });
+      const kykk = /^T\d{2}\/\d{4}$/.test(String(r.kykk || "").trim()) ? String(r.kykk).trim() : "";
+      const byKK = $("tqBy").value === "kykk";
+      const key = byKK ? (st0 === "done" && kykk ? kykk : "Chưa kê khai") : ky;
+      const year = byKK && st0 === "done" && kykk ? +kykk.slice(4) : +ky.slice(4);
+      out.push({ kind, ky: key, year, cn, ncc, tien: r.tien, st: st0, hasTT, book: b.name });
     }
   }
   return out;
@@ -2332,6 +2338,7 @@ function tqTax(kind, amt){
 }
 function renderTq(){
   if (!$("tqYear")) return;
+  document.querySelector(".tq-tip")?.remove();
   if (store.get("tqMtG") == null){ const mb = loaded().find(b => b.wb.data.kind === "meta" && typeof b.wb.vatRate === "number"); if (mb) $("tqMtG").value = String(Math.round(mb.wb.vatRate * 1000) / 10); }
   const all = tqRows();
   if (!all.length){ $("tqKpi").innerHTML = ""; $("tqChart").innerHTML = `<div class="empty" style="width:100%">Chưa có dữ liệu – kết nối thư mục và quét trước.</div>`; $("tqTable").innerHTML = ""; $("tqCn").innerHTML = ""; $("tqLegend").innerHTML = ""; $("tqNote").textContent = ""; return; }
@@ -2358,7 +2365,9 @@ function renderTq(){
     c.cost += gx.tien; c[gx.st] += tax; c.g += tx.g; c.t += tx.t;
     K.cost += gx.tien; K[gx.st] += tax; K[gx.kind === "meta" ? "fb" : "tt"] += tax;
   }
-  const list = Object.values(months).sort((a,b) => kyNum(a.ky) - kyNum(b.ky));
+  const list = Object.values(months).sort((a,b) => (kyNum(a.ky) || 1e9) - (kyNum(b.ky) || 1e9));
+  const byKK = $("tqBy").value === "kykk";
+  $("tqTitle").textContent = byKK ? "Thuế nhà thầu theo kỳ kê khai (GTGT + TNDN) – cột cuối là phần chưa kê khai" : "Thuế nhà thầu theo kỳ thuế (GTGT + TNDN)";
   const sumTax = K.done + K.plan;
   $("tqKpi").innerHTML = `<div><span>Chi phí sàn / quảng cáo ${ySel}</span><b>${fmtN(K.cost)}</b></div>
     <div><span>Tổng thuế nhà thầu</span><b>${fmtN(sumTax)}</b></div>
@@ -2374,13 +2383,13 @@ function renderTq(){
   const top = step * 4, H = 224;
   const short = v => v >= 1e9 ? (v/1e9).toFixed(1).replace(".", ",") + " tỷ" : v >= 1e6 ? Math.round(v/1e6) + " tr" : v >= 1e3 ? Math.round(v/1e3) + "k" : String(v);
   let html = ""; for (let i = 0; i <= 4; i++) html += `<div class="grid-l" style="bottom:${26 + i * H / 4}px"><span>${short(step * i)}</span></div>`;
-  html += list.map((m, i) => `<div class="tq-col" data-i="${i}">${segs.map(([k, s, c]) => { const v = m[k][s]; return v > 0 ? `<div class="seg ${c}" style="height:${Math.max(2, v / top * H)}px"></div>` : ""; }).join("")}<div class="lb">${m.ky.slice(0,3)}</div></div>`).join("");
+  html += list.map((m, i) => `<div class="tq-col" data-i="${i}">${segs.map(([k, s, c]) => { const v = m[k][s]; return v > 0 ? `<div class="seg ${c}" style="height:${Math.max(2, v / top * H)}px"></div>` : ""; }).join("")}<div class="lb">${/^T\d/.test(m.ky) ? m.ky.slice(0,3) : "Chưa KK"}</div></div>`).join("");
   $("tqChart").innerHTML = html;
   $("tqChart").onmousemove = e => {
     const col = e.target.closest(".tq-col"); let tip = document.querySelector(".tq-tip");
     if (!col){ tip?.remove(); return; }
     const m = list[+col.dataset.i]; if (!tip){ tip = document.createElement("div"); tip.className = "tq-tip"; document.body.appendChild(tip); }
-    tip.innerHTML = `<b>Kỳ ${m.ky}</b><br>${!nf || nf==="tiktok" ? `TikTok: chi phí ${fmtN(m.tt.cost)} · GTGT ${fmtN(m.tt.g)} · TNDN ${fmtN(m.tt.t)}<br>` : ""}${!nf || nf==="meta" ? `Meta: chi phí ${fmtN(m.fb.cost)} · GTGT ${fmtN(m.fb.g)} · TNDN ${fmtN(m.fb.t)}<br>` : ""}✓ Đã kê khai ${fmtN(m.tt.done + m.fb.done)} · ⏳ Dự kiến ${fmtN(m.tt.plan + m.fb.plan)}`;
+    tip.innerHTML = `<b>${/^T\d/.test(m.ky) ? (byKK ? "Kỳ kê khai " : "Kỳ thuế ") + m.ky : m.ky}</b><br>${!nf || nf==="tiktok" ? `TikTok: chi phí ${fmtN(m.tt.cost)} · GTGT ${fmtN(m.tt.g)} · TNDN ${fmtN(m.tt.t)}<br>` : ""}${!nf || nf==="meta" ? `Meta: chi phí ${fmtN(m.fb.cost)} · GTGT ${fmtN(m.fb.g)} · TNDN ${fmtN(m.fb.t)}<br>` : ""}✓ Đã kê khai ${fmtN(m.tt.done + m.fb.done)} · ⏳ Dự kiến ${fmtN(m.tt.plan + m.fb.plan)}`;
     tip.style.left = Math.min(e.clientX + 14, innerWidth - 380) + "px"; tip.style.top = (e.clientY + 14) + "px";
   };
   $("tqChart").onmouseleave = () => document.querySelector(".tq-tip")?.remove();
@@ -2388,7 +2397,7 @@ function renderTq(){
   const chip = m => { const d = m.tt.done + m.fb.done, p = m.tt.plan + m.fb.plan; return p && d ? `<span class="st-chip st-mix">Kê khai một phần</span>` : p ? `<span class="st-chip st-plan">⏳ Dự kiến</span>` : `<span class="st-chip st-done">✓ Đã kê khai</span>`; };
   const T = list.reduce((a, m) => { for (const k of ["tt","fb"]) for (const f of ["cost","g","t"]) a[k][f] += m[k][f]; return a; }, {tt:{cost:0,g:0,t:0}, fb:{cost:0,g:0,t:0}});
   const showT = !nf || nf === "tiktok", showM = !nf || nf === "meta";
-  $("tqTable").innerHTML = `<table><thead><tr><th>Kỳ thuế</th>${showT?`<th class="r">TikTok – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}${showM?`<th class="r">Meta – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}<th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
+  $("tqTable").innerHTML = `<table><thead><tr><th>${byKK ? "Kỳ kê khai" : "Kỳ thuế"}</th>${showT?`<th class="r">TikTok – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}${showM?`<th class="r">Meta – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}<th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
     list.map(m => `<tr><td><b>${m.ky}</b></td>${showT?`<td class="r">${fmtN(m.tt.cost)}</td><td class="r">${fmtN(m.tt.g)}</td><td class="r">${fmtN(m.tt.t)}</td>`:""}${showM?`<td class="r">${fmtN(m.fb.cost)}</td><td class="r">${fmtN(m.fb.g)}</td><td class="r">${fmtN(m.fb.t)}</td>`:""}<td class="r"><b>${fmtN(m.tt.g+m.tt.t+m.fb.g+m.fb.t)}</b></td><td>${chip(m)}</td></tr>`).join("") +
     `</tbody><tfoot><tr><td>Cả năm ${ySel}</td>${showT?`<td class="r">${fmtN(T.tt.cost)}</td><td class="r">${fmtN(T.tt.g)}</td><td class="r">${fmtN(T.tt.t)}</td>`:""}${showM?`<td class="r">${fmtN(T.fb.cost)}</td><td class="r">${fmtN(T.fb.g)}</td><td class="r">${fmtN(T.fb.t)}</td>`:""}<td class="r">${fmtN(T.tt.g+T.tt.t+T.fb.g+T.fb.t)}</td><td></td></tr></tfoot></table>`;
   // bảng theo chi nhánh
