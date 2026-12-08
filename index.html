@@ -1308,7 +1308,7 @@ $("addBook").onclick = async () => {
   try {
     if (!window.showOpenFilePicker) return $("inX").click();
     const hs = await window.showOpenFilePicker({ multiple:true, types:[{description:"Excel", accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}] });
-    for (const h of hs){ const b = { id:uid(), name:h.name, handle:h, external:true }; st.books.push(b); await loadBook(b, await h.getFile()); }
+    for (const h of hs){ const b = { id:uid(), name:h.name, handle:h, external:true }; st.books.push(b); await loadBook(b, await readHandle(h)); }
     persist(); refreshLookups(); renderAll();
   } catch(e){ if (e.name !== "AbortError") msg("Lỗi mở Excel: " + esc(e.message), "err"); }
 };
@@ -1317,12 +1317,25 @@ $("bookList").onclick = async e => {
   const el = e.target.closest("[data-b]"); if (!el) return;
   const b = st.books.find(x => x.id === el.dataset.b); if (!b) return;
   if (e.target.dataset.act === "del"){ st.books = st.books.filter(x => x !== b); st.adj = st.adj.filter(a => a.bookId !== b.id); persist(); refreshLookups(); return renderAll(); }
-  if (b.locked && b.handle && await perm(b.handle, "readwrite", true)){ await loadBook(b, await b.handle.getFile()); refreshLookups(); renderAll(); }
+  if (b.locked && b.handle && await perm(b.handle, "readwrite", true)){ await loadBook(b, await readHandle(b.handle)); refreshLookups(); renderAll(); }
 };
 
+// Đọc file an toàn: OneDrive / Excel có thể đang ghi file → đọc lại vài lần
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function readHandle(h){
+  let last;
+  for (let i = 0; i < 5; i++){
+    try { const file = await h.getFile(); const buf = await file.arrayBuffer(); return { file, buf, lastModified:file.lastModified, name:file.name }; }
+    catch(e){ last = e; await sleep(400 * (i + 1)); }
+  }
+  throw last;
+}
+const friendlyErr = e => /state had changed|InvalidState|NotReadable|could not be read/i.test((e && (e.name + " " + e.message)) || "")
+  ? "File vừa bị thay đổi trên máy (Excel hoặc OneDrive đang lưu / đồng bộ). Trang sẽ tự thử lại ở lần quét sau, hoặc bấm Ghi lại sau vài giây."
+  : (e && e.message) || String(e);
 async function loadBook(b, file, keepAdj){
   try {
-    const buf = await file.arrayBuffer();
+    const buf = file.buf || await file.arrayBuffer();
     b.wb = await loadWorkbook(buf.slice(0)); b.buf = buf; b.locked = false; b.err = null; b.lastMod = file.lastModified;
     if (!keepAdj){
       st.adj = st.adj.filter(a => a.bookId !== b.id);
@@ -1360,10 +1373,17 @@ async function syncBooks(){
       if (!b){ b = { id, name:x.name, path:x.path, dirId:d.id, handle:x.handle }; st.books.push(b); }
       if ((!b.wb && !b.err) || b.lastMod !== f.lastModified){
         const dirty = st.adj.some(a => a.bookId === b.id && a.dirty);
-        await loadBook(b, f, dirty);
+        try { await loadBook(b, await readHandle(x.handle), dirty); } catch(e){ b.err = friendlyErr(e); }
       }
     }
     st.books = st.books.filter(b => b.dirId !== d.id || d.xlsx.some(x => "d:" + d.id + ":" + x.path === b.id));
+  }
+  // bỏ file thêm lẻ nếu trùng với file đã có trong thư mục
+  for (const ext of st.books.filter(b => b.external && b.handle)){
+    for (const db of st.books.filter(b => b.dirId && b.handle)){
+      let same = false; try { same = await ext.handle.isSameEntry(db.handle); } catch(e){}
+      if (same){ st.books = st.books.filter(b => b !== ext); st.adj.forEach(a => { if (a.bookId === ext.id) a.bookId = db.id; }); persist(); break; }
+    }
   }
   // chỉ giữ các file Excel có bảng theo dõi
   st.books.forEach(b => { if (!b.wb && b.err && b.dirId) b.ignored = true; });
@@ -1386,13 +1406,13 @@ async function scanAll(auto){
     const files = allFiles(); let n = 0;
     const sup = suppliersMap();
     for (const f of files){
-      const file = await f.handle.getFile();
+      let file; try { file = await f.handle.getFile(); } catch(e){ continue; }
       const ck = f.path + "|" + file.size + "|" + file.lastModified;
       f.ck = ck;
       if (!st.parsed[ck]){
         msg(`Đang đọc PDF ${++n}: ${esc(f.name)}`);
-        try { st.parsed[ck] = parseDocument(await pdfToText(new Uint8Array(await file.arrayBuffer())), f.name, {suppliers:sup}); }
-        catch(e){ st.parsed[ck] = { kind:"?", warn:["Không đọc được PDF: " + e.message] }; }
+        try { const rd = await readHandle(f.handle); st.parsed[ck] = parseDocument(await pdfToText(new Uint8Array(rd.buf)), f.name, {suppliers:sup}); }
+        catch(e){ f.doc = { kind:"?", warn:["Chưa đọc được PDF (file đang được ghi?) – sẽ thử lại"] }; continue; }
         saveParsed();
       }
       f.doc = st.parsed[ck];
@@ -1516,15 +1536,27 @@ async function writeBook(b, files, withAdj, declare){
   if (!b.handle) throw new Error("file này chỉ tải bản sao được");
   if (isOpenInExcel(b)) throw Object.assign(new Error("đang mở trong Excel"), {locked:true});
   if (!(await perm(b.handle, "readwrite", false))) throw new Error("chưa được cấp quyền ghi");
-  // đọc lại bản mới nhất trên máy trước khi ghi
-  const cur = await b.handle.getFile();
-  if (cur.lastModified !== b.lastMod){ await loadBook(b, cur, true); }
-  const wb = await loadWorkbook(b.buf.slice(0));
   const adjAll = withAdj ? st.adj.filter(a => a.bookId === b.id) : [];
-  const plan = planFor(b, sortRows(b, files), adjAll); if (declare) plan.declare = declare;
-  const {out, log} = await buildOutput(wb, plan);
-  const w = await b.handle.createWritable(); await w.write(out); await w.close();
-  await loadBook(b, await b.handle.getFile(), true);
+  let log, lastErr;
+  for (let attempt = 0; attempt < 3; attempt++){
+    try {
+      // luôn đọc bản mới nhất trên máy ngay trước khi ghi
+      const cur = await readHandle(b.handle);
+      if (cur.lastModified !== b.lastMod || !b.wb){ await loadBook(b, cur, true); if (!b.wb) throw new Error(b.err || "không đọc được file"); }
+      const wb = await loadWorkbook(cur.buf.slice(0));
+      const plan = planFor(b, sortRows(b, files), adjAll); if (declare) plan.declare = declare;
+      const r = await buildOutput(wb, plan); log = r.log;
+      const w = await b.handle.createWritable();
+      try { await w.write(r.out); await w.close(); } catch(e){ try { await w.abort(); } catch(_){} throw e; }
+      lastErr = null; break;
+    } catch(e){
+      lastErr = e;
+      if (!/state had changed|InvalidState|NotReadable/i.test(e.name + " " + e.message)) break;
+      await sleep(1000 * (attempt + 1));
+    }
+  }
+  if (lastErr){ const e = new Error(friendlyErr(lastErr)); e.locked = lastErr.locked; throw e; }
+  await loadBook(b, await readHandle(b.handle), true);
   adjAll.forEach(a => a.dirty = false); st.dirtyBooks.delete(b.id);
   return log;
 }
