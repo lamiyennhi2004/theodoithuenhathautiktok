@@ -588,7 +588,9 @@ async function loadWorkbook(buf){
     for (const m of kx.matchAll(ROW_RE)) for (const c of Object.values(readCells(m[2], sst))) if (typeof c.v === "string" && /^[A-Z]{2,8}\d{12,}$/.test(c.v.trim())) set.add(normInvNo(c.v));
     kyIndex[sh.name.replace(/^KỲ /, "").replace(".", "/")] = set;
   }
-  return {zip, wbXml, wbRels, sst, sheets, data, sheetXml, rows, prevAdj, kyIndex};
+  const out = {zip, wbXml, wbRels, sst, sheets, data, sheetXml, rows, prevAdj, kyIndex};
+  out.taxDiv = await detectTaxDiv(out);
+  return out;
 }
 
 // ---------- XLSX ghi ----------
@@ -682,7 +684,7 @@ function addStyles(xml){
 function buildAdjSheetXml(S, meta, rows){
   const out = []; const merges = [];
   const row = (r, cells, ht) => out.push(`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:""}>${cells.join("")}</row>`);
-  const rG = meta.rateG/100, rT = meta.rateT/100;
+  const rG = meta.rateG/100, rT = meta.rateT/100, div = meta.div || 1;
   row(1,[cellXml("A1",S.title,"BẢNG KÊ ĐIỀU CHỈNH HÓA ĐƠN DỊCH VỤ NHÀ THẦU TIKTOK")],27); merges.push("A1:P1");
   row(2,[cellXml("A2",S.sub,`Kỳ lập: ${meta.ky} — Ngày lập: ${meta.ngay}`)]); merges.push("A2:P2");
   row(3,[cellXml("A3",S.boldL,`Đơn vị: ${meta.company} — MST: ${meta.mst}`)]); merges.push("A3:P3");
@@ -693,20 +695,20 @@ function buildAdjSheetXml(S, meta, rows){
   let r = 6; const first = 6;
   rows.forEach((a,i) => {
     const diff = (a.dung||0) - (a.daKK||0);
-    const g = Math.round(diff*rG), t = Math.round(diff*rT);
+    const g = Math.round(diff/div*rG), t = Math.round(diff/div*rT);
     row(r, [
       cellXml(`A${r}`,S.txtC,i+1), cellXml(`B${r}`,S.txtC,a.cn||""), cellXml(`C${r}`,S.txt,a.gh||""), cellXml(`D${r}`,S.txtC,a.so||""),
       cellXml(`E${r}`,S.date,a.ngay ? toSerial(a.ngay.y,a.ngay.m,a.ngay.d) : ""), cellXml(`F${r}`,S.txtC,a.ky||""),
       cellXml(`G${r}`,S.txt,a.ncc||""), cellXml(`H${r}`,S.txtC,a.mst||""), cellXml(`I${r}`,S.txtC,a.kykk||""),
       cellXml(`J${r}`,S.amt,a.daKK??0), cellXml(`K${r}`,S.amtY,a.dung??0),
       cellXml(`L${r}`,S.diff,diff,`K${r}-J${r}`),
-      cellXml(`M${r}`,S.diff,g,`ROUND(L${r}*$M$4,0)`), cellXml(`N${r}`,S.diff,t,`ROUND(L${r}*$N$4,0)`),
+      cellXml(`M${r}`,S.diff,g,div !== 1 ? `ROUND((L${r}/${Math.round(div*100)}%)*$M$4,0)` : `ROUND(L${r}*$M$4,0)`), cellXml(`N${r}`,S.diff,t,div !== 1 ? `ROUND((L${r}/${Math.round(div*100)}%)*$N$4,0)` : `ROUND(L${r}*$N$4,0)`),
       cellXml(`O${r}`,S.diff,g+t,`M${r}+N${r}`), cellXml(`P${r}`,S.txt,a.note||"")
     ], 33);
     r++;
   });
   const last = r-1, tr = r;
-  const sum = k => rows.reduce((s,a)=>{ const d=(a.dung||0)-(a.daKK||0); return s + (k==="J"?(a.daKK||0):k==="K"?(a.dung||0):k==="L"?d:k==="M"?Math.round(d*rG):k==="N"?Math.round(d*rT):Math.round(d*rG)+Math.round(d*rT)); },0);
+  const sum = k => rows.reduce((s,a)=>{ const d=(a.dung||0)-(a.daKK||0); return s + (k==="J"?(a.daKK||0):k==="K"?(a.dung||0):k==="L"?d:k==="M"?Math.round(d/div*rG):k==="N"?Math.round(d/div*rT):Math.round(d/div*rG)+Math.round(d/div*rT)); },0);
   const tc = [cellXml(`A${tr}`,S.totL,"TỔNG CỘNG")];
   for (let c=2;c<=9;c++) tc.push(cellXml(colLet(c)+tr,S.totL,""));
   for (const k of ["J","K","L","M","N","O"]) tc.push(cellXml(k+tr, (k==="J"||k==="K")?S.totA:S.totD, sum(k), rows.length?`SUM(${k}${first}:${k}${last})`:"0"));
@@ -885,6 +887,7 @@ async function buildOutput(wb, plan){
     if (!tpl) throw new Error("Không thấy dòng cuối của bảng để làm mẫu.");
     const tplOpen = tpl[0].match(/^<row\b[^>]*?(?=\/?>)/)[0];
     const tplCells = readCells(tpl[2], wb.sst);
+    const shmData = sharedMap(wb.sheetXml);
     const maxStt = Math.max(0, ...wb.rows.map(r => typeof r.stt === "number" ? r.stt : 0));
     const byCol = {}; for (const k in C) byCol[C[k]] = k;
     const newRows = [];
@@ -897,8 +900,8 @@ async function buildOutput(wb, plan){
       const cols = [...colsSet].sort((x,y)=>colIdx(x)-colIdx(y));
       const cells = cols.map(col => {
         const s = tplCells[col]?.s; const k = byCol[col];
-        let f = null; const tf = (tplCells[col]?.inner||"").match(/<f>([\s\S]+?)<\/f>/);
-        if (tf) f = xunesc(tf[1]).replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${end0}(?!\\d)`,"g"), `$1${r}`);
+        let f = null; const tf0 = formulaOf(tplCells[col], col, end0, shmData);
+        if (tf0) f = translateFormula(tf0, r - end0, 0, data.ref.r1);
         else if (/<f\b/.test(tplCells[col]?.inner||"") && data.calcF[col]) f = data.calcF[col].replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${data.ref.r1+1}(?!\\d)`,"g"), `$1${r}`);
         let v = k ? vals[k] : null;
         if (k==="tong") v = (vals.tien||0) + (vals.thue||0);
@@ -930,11 +933,14 @@ async function buildOutput(wb, plan){
 
   // 3) Sheet bảng kê điều chỉnh
   if (plan.adj.length){
+    const ex = wb.sheets.find(s => isAdjName(s.name));
+    const fromTpl = ex ? await buildAdjFromTemplate(wb, ex, plan.adj) : null;
+    if (fromTpl){ zip.file(ex.path, fromTpl); log.push(`Cập nhật sheet “${ex.name}” (${plan.adj.length} dòng, giữ công thức của bạn)`); }
+    else {
     const stFile = "xl/styles.xml";
     const st = addStyles(await zip.file(stFile).async("string"));
     zip.file(stFile, st.xml);
     const sheetXml = buildAdjSheetXml(st.S, plan.meta, plan.adj);
-    const ex = wb.sheets.find(s => isAdjName(s.name));
     if (ex){ zip.file(ex.path, sheetXml); log.push(`Cập nhật sheet “${ADJ_SHEET}” (${plan.adj.length} dòng)`); }
     else {
       let n = 1; while (zip.file(`xl/worksheets/sheet${n}.xml`)) n++;
@@ -950,6 +956,7 @@ async function buildOutput(wb, plan){
       ct = ct.replace("</Types>", `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
       zip.file("[Content_Types].xml", ct);
       log.push(`Tạo sheet “${ADJ_SHEET}” (${plan.adj.length} dòng)`);
+    }
     }
   }
   // 3b) Sheet in theo kỳ kê khai
@@ -1023,6 +1030,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   let tx = await zip.file(tplSheet.path).async("string");
   // phân tích mẫu
   const rowsT = [...tx.matchAll(ROW_RE)].map(m => ({r:+m[1], text:m[0], inner:m[2], cells:readCells(m[2], wb.sst)}));
+  const shm = sharedMap(tx);
   const hdr = rowsT.find(x => x.r <= 15 && Object.values(x.cells).some(c => nk(c.v) === "stt"));
   if (!hdr) throw new Error("Không thấy dòng tiêu đề (STT) trong sheet mẫu " + tplSheet.name);
   const H = hdr.r;
@@ -1056,12 +1064,12 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
     const r = H + 1 + i;
     const cells = cols.map(col => {
       const c = tplData.cells[col]; const s = c?.s; const k = keyOf[col];
-      const tf = (c?.inner || "").match(/<f>([\s\S]+?)<\/f>/);
-      if (tf){
-        const f0 = xunesc(tf[1]);
+      const fx0 = formulaOf(c, col, tplData.r, shm);
+      if (fx0){
+        const f0 = fx0;
         if (/\[#This Row\]|\w\[/.test(f0)){ // công thức theo Table của sheet DATA → đổi sang công thức thường
           if (k === "tong" && hmap.tien && hmap.thue) return cellXml(col + r, s, null, `${hmap.tien}${r}+${hmap.thue}${r}`);
-        } else return cellXml(col + r, s, null, f0.replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${tplData.r}(?!\\d)`, "g"), `$1${r}`));
+        } else return cellXml(col + r, s, null, translateFormula(f0, r - tplData.r, 0, H));
       }
       let v = k ? rec[k] : null;
       if (k === "mst" && v != null) v = String(v);
@@ -1073,8 +1081,8 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   // dòng tổng
   if (tplTotal){
     const cells = Object.entries(tplTotal.cells).sort((a,b) => colIdx(a[0]) - colIdx(b[0])).map(([col, c]) => {
-      const tf = (c.inner || "").match(/<f>([\s\S]+?)<\/f>/);
-      if (tf) return cellXml(col + T, c.s, null, xunesc(tf[1]).replace(/(\$?[A-Z]{1,3}\$?)\d+:(\$?[A-Z]{1,3}\$?)\d+/g, `$1${first}:$2${last}`));
+      const f0 = formulaOf(c, col, tplTotal.r, shm);
+      if (f0) return cellXml(col + T, c.s, null, f0.replace(/(\$?[A-Z]{1,3}\$?)\d+:(\$?[A-Z]{1,3}\$?)\d+/g, `$1${first}:$2${last}`));
       return cellXml(col + T, c.s, c.v ?? "", null);
     });
     out.push(tplOpen(tplTotal).replace(/\br="\d+"/, `r="${T}"`) + ">" + cells.join("") + "</row>");
@@ -1181,6 +1189,99 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   wbXml = wbXml.replace(/\sactiveTab="\d+"/, "").replace(/\sfirstSheet="\d+"/, "");
   log.push(`Tạo sheet “${name}” (${recs.length} chứng từ, in A4 ngang)`);
   return wbXml;
+}
+
+
+// ---------- Bảng kê điều chỉnh: làm lại theo đúng sheet của bạn (giữ công thức, định dạng) ----------
+async function buildAdjFromTemplate(wb, sh, adj){
+  const tx = await wb.zip.file(sh.path).async("string");
+  const rowsT = [...tx.matchAll(ROW_RE)].map(m => ({r:+m[1], text:m[0], cells:readCells(m[2], wb.sst)}));
+  const shm = sharedMap(tx);
+  const hdr = rowsT.find(x => nk(x.cells.A?.v) === "stt"); if (!hdr) return null;
+  const H = hdr.r;
+  const tpl = rowsT.find(x => x.r === H + 1 && typeof x.cells.A?.v === "number"); if (!tpl) return null;
+  const tot = rowsT.find(x => x.r > H && typeof x.cells.A?.v === "string" && /^tổng/i.test(x.cells.A.v.trim()));
+  const key = {};
+  for (const [col, c] of Object.entries(hdr.cells)){ const h = nk(c.v);
+    const k = h === "stt" ? "stt" : h.startsWith("chinhánh") ? "cn" : h.startsWith("têngianhàng") ? "gh" : h.startsWith("sốhóađơn") ? "so" : h.startsWith("ngày") ? "ngay"
+      : h.startsWith("kỳthuế") ? "ky" : h.startsWith("nhàcungcấp") ? "ncc" : h.startsWith("mst") ? "mst" : h.startsWith("kỳđãkêkhai") ? "kykk" : h.startsWith("sốđãkêkhai") ? "daKK"
+      : h.startsWith("sốđúng") ? "dung" : h.startsWith("lýdo") || h.startsWith("ghichú") ? "note" : null;
+    if (k) key[col] = k; }
+  const open = t => t.text.match(/^<row\b[^>]*?(?=\/?>)/)[0];
+  const out = rowsT.filter(x => x.r <= H).map(x => x.text);
+  adj.forEach((a, i) => {
+    const r = H + 1 + i;
+    const cells = Object.entries(tpl.cells).sort((x,y) => colIdx(x[0]) - colIdx(y[0])).map(([col, c]) => {
+      const f0 = formulaOf(c, col, tpl.r, shm);
+      if (f0) return cellXml(col + r, c.s, null, translateFormula(f0, r - tpl.r, 0, H));
+      const k = key[col];
+      let v = k === "stt" ? i + 1 : k === "ngay" ? (a.ngay ? toSerial(a.ngay.y, a.ngay.m, a.ngay.d) : "") : k ? a[k] : c.v;
+      if (k === "mst" && v != null) v = String(v);
+      return cellXml(col + r, c.s, v ?? "", null);
+    });
+    out.push(open(tpl).replace(/\br="\d+"/, `r="${r}"`) + ">" + cells.join("") + "</row>");
+  });
+  const T = H + 1 + adj.length, delta = tot ? T - tot.r : 0;
+  if (tot){
+    const cells = Object.entries(tot.cells).sort((x,y) => colIdx(x[0]) - colIdx(y[0])).map(([col, c]) => {
+      const f0 = formulaOf(c, col, tot.r, shm);
+      if (f0) return cellXml(col + T, c.s, null, f0.replace(/(\$?[A-Z]{1,3}\$?)\d+:(\$?[A-Z]{1,3}\$?)\d+/g, `$1${H+1}:$2${T-1}`));
+      return cellXml(col + T, c.s, c.v ?? "", null);
+    });
+    out.push(open(tot).replace(/\br="\d+"/, `r="${T}"`) + ">" + cells.join("") + "</row>");
+    // các dòng sau (chữ ký…) dời theo
+    for (const x of rowsT.filter(x => x.r > tot.r)){
+      const nr = x.r + delta;
+      out.push(x.text.replace(/^<row\b([^>]*?)\br="\d+"/, `<row$1r="${nr}"`).replace(/(<c\b[^>]*?\br=")([A-Z]+)\d+"/g, `$1$2${nr}"`));
+    }
+  }
+  let nx = tx.replace(/<sheetData>[\s\S]*<\/sheetData>/, `<sheetData>${out.join("")}</sheetData>`);
+  nx = nx.replace(/<mergeCell ref="([^"]+)"\/>/g, (m, ref) => {
+    const p = parseRef(ref);
+    if (p.r2 <= H) return m;
+    if (tot && p.r1 >= tot.r) return `<mergeCell ref="${p.c1}${p.r1+delta}:${p.c2}${p.r2+delta}"/>`;
+    return "";
+  }).replace(/<mergeCells count="\d+">/, m => m) ;
+  const mc = (nx.match(/<mergeCell\b/g) || []).length;
+  nx = nx.replace(/<mergeCells count="\d+">/, `<mergeCells count="${mc}">`).replace(/<mergeCells count="0"><\/mergeCells>/, "");
+  nx = nx.replace(/<dimension ref="([^"]+)"\/>/, (m, ref) => { const p = parseRef(ref); return `<dimension ref="${p.c1}${p.r1}:${p.c2}${Math.max(T, p.r2 + delta)}"/>`; });
+  return nx;
+}
+// Hệ số quy đổi trong công thức thuế của bạn (VD: chia 85%)
+async function detectTaxDiv(wb){
+  for (const sh of wb.sheets){
+    const x = await wb.zip.file(sh.path)?.async("string"); if (!x) continue;
+    const m = x.match(/<f>[^<]*?\/\s*(\d+(?:\.\d+)?)%\)\s*\*/);
+    if (m && (/^THUẾ$/i.test(sh.name) || isAdjName(sh.name))) return +m[1] / 100;
+  }
+  return 1;
+}
+
+
+// ---------- Công thức dùng chung (shared formula) của Excel → công thức đầy đủ ----------
+function translateFormula(f, dr, dc, keepUpTo){
+  if (!dr && !dc) return f;
+  keepUpTo = keepUpTo || 0;   // không dời các ô ở vùng tiêu đề / thuế suất (dòng ≤ keepUpTo)
+  return f.split(/("(?:[^"]|"")*")/).map((part, i) => i % 2 ? part : part.replace(
+    /(?<![A-Za-z0-9_.\]\[])((?:'(?:[^']|'')+'|[A-Za-z0-9_À-ỹ.]+)!)?(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])/g,
+    (all, pre, dC, c, dR, r) => +r <= keepUpTo ? all : `${pre||""}${dC}${dC ? c : colLet(colIdx(c) + dc)}${dR}${dR ? r : +r + dr}`)).join("");
+}
+function sharedMap(xml){
+  const m = {};
+  for (const c of xml.matchAll(/<c\b[^>]*?\br="([A-Z]+)(\d+)"(?:[^>]*[^\/>])?>(?:(?!<\/c>)[\s\S])*?<f\b([^>]*?)>([\s\S]*?)<\/f>/g)){
+    const a = c[3]; if (!/t="shared"/.test(a)) continue;
+    const si = (a.match(/\bsi="(\d+)"/)||[])[1]; if (si != null && c[4]) m[si] = {col:c[1], row:+c[2], f:xunesc(c[4])};
+  }
+  return m;
+}
+function formulaOf(cell, col, row, shared){
+  const inner = cell?.inner || ""; if (!/<f\b/.test(inner)) return null;
+  const full = inner.match(/<f\b([^>]*?)>([\s\S]*?)<\/f>/);
+  if (full && full[2]) return xunesc(full[2]);
+  const self = inner.match(/<f\b([^>]*?)\/>/) || full;
+  const si = self && (self[1].match(/\bsi="(\d+)"/)||[])[1];
+  const mst = si != null && shared ? shared[si] : null;
+  return mst ? translateFormula(mst.f, row - mst.row, colIdx(col) - colIdx(mst.col)) : null;
 }
 
 </script>
@@ -1524,7 +1625,7 @@ function planFor(b, files, adjAll){
   const {g, t} = rates();
   const plan = {
     append: files.map(f => f.row), fix: [], adj: adjAll.map(a => ({...a})),
-    meta: { ky:$("kyDC").value.trim(), ngay:$("ngayLap").value.trim(), place:$("diaDanh").value.trim(), company:$("company").value.trim(), mst:$("companyMST").value.trim(), rateG:g, rateT:t }
+    meta: { ky:$("kyDC").value.trim(), ngay:$("ngayLap").value.trim(), place:$("diaDanh").value.trim(), company:$("company").value.trim(), mst:$("companyMST").value.trim(), rateG:g, rateT:t, div: b.wb.taxDiv || 1 }
   };
   if ($("fixData").checked) for (const a of adjAll){
     const r = b.wb.rows.find(y => normInvNo(y.so) === normInvNo(a.so));
@@ -1780,7 +1881,8 @@ function renderBk(){
     let k = 0;
     st.adj.forEach((a,i) => {
       if (a.bookId !== b.id) return;
-      const d = (a.dung||0) - (a.daKK||0), tg = Math.round(d*g/100), tt = Math.round(d*t/100);
+      const dv = b.wb?.taxDiv || 1;
+      const d = (a.dung||0) - (a.daKK||0), tg = Math.round(d/dv*g/100), tt = Math.round(d/dv*t/100);
       tot.da += a.daKK||0; tot.dung += a.dung||0; tot.d += d; tot.g += tg; tot.t += tt;
       html += `<tr><td>${++k}</td><td><b>${esc(a.so)}</b><div class="s">${esc(a.gh)} · ${esc(fmtDate(a.ngay))} · kỳ ${esc(a.ky)}</div></td>
         <td><input type="text" class="w-s" data-i="${i}" data-k="kykk" value="${esc(a.kykk)}"></td>
@@ -1855,10 +1957,10 @@ function renderKk(){
     if (show === "open") return inK || sel.has(r.r) || (!declared && !khong);
     return true;
   });
-  const {g, t} = rates();
+  const {g, t} = rates(); const dv = b.wb.taxDiv || 1;
   let sum = 0, n = 0;
   b.wb.rows.forEach(r => { if (sel.has(r.r)){ n++; sum += (r.tong ?? ((r.tien||0) + (r.thue||0))) || 0; } });
-  $("kkSum").innerHTML = `<div><span>Kỳ kê khai</span><b>${esc(ky)}</b></div><div><span>Số chứng từ đã chọn</span><b>${n}</b></div><div><span>Tổng thanh toán</span><b>${fmtN(sum)}</b></div><div><span>Thuế GTGT ${g}%</span><b>${fmtN(Math.round(sum*g/100))}</b></div><div><span>Thuế TNDN ${t}%</span><b>${fmtN(Math.round(sum*t/100))}</b></div>`;
+  $("kkSum").innerHTML = `<div><span>Kỳ kê khai</span><b>${esc(ky)}</b></div><div><span>Số chứng từ đã chọn</span><b>${n}</b></div><div><span>Tổng thanh toán</span><b>${fmtN(sum)}</b></div><div><span>Thuế GTGT ${g}%${dv!==1?` (÷${Math.round(dv*100)}%)`:""}</span><b>${fmtN(Math.round(sum/dv*g/100))}</b></div><div><span>Thuế TNDN ${t}%${dv!==1?` (÷${Math.round(dv*100)}%)`:""}</span><b>${fmtN(Math.round(sum/dv*t/100))}</b></div>`;
   if (!rows.length){ $("kk").innerHTML = `<div class="empty">Không có chứng từ phù hợp.</div>`; return; }
   $("kk").innerHTML = `<table><thead><tr><th></th><th>STT</th><th>Gian hàng</th><th>Số hóa đơn / chứng từ</th><th>Ngày</th><th>Kỳ thuế</th><th>Nhà cung cấp</th><th class="r">Tiền chưa thuế</th><th>Tình trạng</th><th>Kỳ KK</th></tr></thead><tbody>` +
     rows.map(r => {
