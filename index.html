@@ -2364,11 +2364,12 @@ function renderTq(){
   let K = { cost:0, done:0, plan:0, tt:0, fb:0 };
   for (const gx of Object.values(grp)){
     const tx = tqTax(gx.kind, gx.tien), tax = tx.g + tx.t;
-    const dim = kySel ? gx.cn : gx.ky;
+    const dim = kySel ? gx.cn + (gx.kind === "meta" ? " · Meta" : " · TikTok") : gx.ky;
     const m = months[dim] ??= { ky:dim, tt:{cost:0,g:0,t:0,done:0,plan:0}, fb:{cost:0,g:0,t:0,done:0,plan:0} };
     const s = gx.kind === "meta" ? m.fb : m.tt;
     s.cost += gx.tien; s.g += tx.g; s.t += tx.t; s[gx.st] += tax;
-    const c = byCn[gx.cn] ??= { cn:gx.cn, cost:0, done:0, plan:0, g:0, t:0 };
+    const ck = gx.cn + (gx.kind === "meta" ? " · Meta" : " · TikTok");
+    const c = byCn[ck] ??= { cn:ck, cost:0, done:0, plan:0, g:0, t:0 };
     c.cost += gx.tien; c[gx.st] += tax; c.g += tx.g; c.t += tx.t;
     K.cost += gx.tien; K[gx.st] += tax; K[gx.kind === "meta" ? "fb" : "tt"] += tax;
   }
@@ -2404,13 +2405,21 @@ function renderTq(){
   const chip = m => { const d = m.tt.done + m.fb.done, p = m.tt.plan + m.fb.plan; return p && d ? `<span class="st-chip st-mix">Kê khai một phần</span>` : p ? `<span class="st-chip st-plan">⏳ Dự kiến</span>` : `<span class="st-chip st-done">✓ Đã kê khai</span>`; };
   const T = list.reduce((a, m) => { for (const k of ["tt","fb"]) for (const f of ["cost","g","t"]) a[k][f] += m[k][f]; return a; }, {tt:{cost:0,g:0,t:0}, fb:{cost:0,g:0,t:0}});
   const showT = !nf || nf === "tiktok", showM = !nf || nf === "meta";
+  if (kySel){
+    const badge = k => /Meta$/.test(k) ? `<span class="badge b-meta">Meta</span>` : `<span class="badge b-tt">TikTok</span>`;
+    const R = list.map(m => { const x = /Meta$/.test(m.ky) ? m.fb : m.tt; return { k:m.ky, cn:m.ky.replace(/ · (Meta|TikTok)$/, ""), x, m }; });
+    const sumR = R.reduce((a, r) => (a.cost += r.x.cost, a.g += r.x.g, a.t += r.x.t, a), {cost:0,g:0,t:0});
+    $("tqTable").innerHTML = `<table><thead><tr><th>Chi nhánh</th><th>Nhà thầu</th><th class="r">Chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th><th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
+      R.map(r => `<tr><td><b>${esc(r.cn)}</b></td><td>${badge(r.k)}</td><td class="r">${fmtN(r.x.cost)}</td><td class="r">${fmtN(r.x.g)}</td><td class="r">${fmtN(r.x.t)}</td><td class="r"><b>${fmtN(r.x.g + r.x.t)}</b></td><td>${chip(r.m)}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td colspan="2">Cộng kỳ ${kySel}</td><td class="r">${fmtN(sumR.cost)}</td><td class="r">${fmtN(sumR.g)}</td><td class="r">${fmtN(sumR.t)}</td><td class="r">${fmtN(sumR.g + sumR.t)}</td><td></td></tr></tfoot></table>`;
+  } else
   $("tqTable").innerHTML = `<table><thead><tr><th>${kySel ? "Chi nhánh" : byKK ? "Kỳ kê khai" : "Kỳ thuế"}</th>${showT?`<th class="r">TikTok – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}${showM?`<th class="r">Meta – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}<th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
     list.map(m => `<tr><td><b>${m.ky}</b></td>${showT?`<td class="r">${fmtN(m.tt.cost)}</td><td class="r">${fmtN(m.tt.g)}</td><td class="r">${fmtN(m.tt.t)}</td>`:""}${showM?`<td class="r">${fmtN(m.fb.cost)}</td><td class="r">${fmtN(m.fb.g)}</td><td class="r">${fmtN(m.fb.t)}</td>`:""}<td class="r"><b>${fmtN(m.tt.g+m.tt.t+m.fb.g+m.fb.t)}</b></td><td>${chip(m)}</td></tr>`).join("") +
     `</tbody><tfoot><tr><td>${kySel ? "Cộng kỳ " + kySel : "Cả năm " + ySel}</td>${showT?`<td class="r">${fmtN(T.tt.cost)}</td><td class="r">${fmtN(T.tt.g)}</td><td class="r">${fmtN(T.tt.t)}</td>`:""}${showM?`<td class="r">${fmtN(T.fb.cost)}</td><td class="r">${fmtN(T.fb.g)}</td><td class="r">${fmtN(T.fb.t)}</td>`:""}<td class="r">${fmtN(T.tt.g+T.tt.t+T.fb.g+T.fb.t)}</td><td></td></tr></tfoot></table>`;
   // bảng theo chi nhánh
   const cl = Object.values(byCn).sort((a,b) => a.cn.localeCompare(b.cn));
   $("tqCn").innerHTML = sc || kySel ? "" : `<table><thead><tr><th>Chi nhánh</th><th class="r">Chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th><th class="r">✓ Đã kê khai</th><th class="r">⏳ Dự kiến</th></tr></thead><tbody>` +
-    cl.map(c => `<tr><td><b>${esc(c.cn)}</b></td><td class="r">${fmtN(c.cost)}</td><td class="r">${fmtN(c.g)}</td><td class="r">${fmtN(c.t)}</td><td class="r" style="color:var(--ok)">${fmtN(c.done)}</td><td class="r" style="color:var(--amb)">${fmtN(c.plan)}</td></tr>`).join("") + `</tbody></table>`;
+    cl.map(c => `<tr><td><b>${esc(c.cn.replace(/ · (Meta|TikTok)$/, ""))}</b> ${/Meta$/.test(c.cn) ? `<span class="badge b-meta">Meta</span>` : `<span class="badge b-tt">TikTok</span>`}</td><td class="r">${fmtN(c.cost)}</td><td class="r">${fmtN(c.g)}</td><td class="r">${fmtN(c.t)}</td><td class="r" style="color:var(--ok)">${fmtN(c.done)}</td><td class="r" style="color:var(--amb)">${fmtN(c.plan)}</td></tr>`).join("") + `</tbody></table>`;
   const noTT = [...new Set(all.filter(x => !x.hasTT).map(x => x.book))];
   $("tqNote").innerHTML = `Thuế tính theo thuế suất ở mục “Thuế suất”${$("tqNet").checked ? ", có quy đổi hợp đồng NET" : ""}, làm tròn theo từng kỳ – nhà thầu – chi nhánh như sheet THUẾ. “Đã kê khai” = chứng từ có Tình trạng ĐÃ KÊ KHAI; “Dự kiến” = chưa kê khai.` +
     (noTT.length ? ` <b>Lưu ý:</b> ${esc(noTT.join(", "))} chưa có cột “Tình trạng kê khai” nên được tính là dự kiến – thêm cột này vào file để trang phân biệt đã/chưa kê khai.` : "");
