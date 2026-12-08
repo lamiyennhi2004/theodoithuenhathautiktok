@@ -18,3 +18,10 @@ Mọi xử lý diễn ra trên máy người dùng; file Excel/PDF không đư�
 - Khi file Excel đang mở, trang chờ đến lần quét sau mới ghi.
 
 Toàn bộ nằm trong một file `index.html`. Thư viện dùng qua CDN: pdf.js, JSZip.
+
+## File mẫu
+
+Tải file Excel theo dõi trống (cũng có nút tải ngay trên trang):
+
+- [Mẫu TikTok](mau/MAU_TIKTOK.xlsx)
+- [Mẫu Meta](mau/MAU_META.xlsx)

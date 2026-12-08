@@ -1,3 +1,4 @@
 *.xlsx
+!mau/*.xlsx
 *.pdf
 .DS_Store
