@@ -675,7 +675,12 @@ async function loadWorkbook(buf){
   const kyIndex = {};
   for (const sh of sheets.filter(s => /^KỲ T\d{2}\.\d{4}$/.test(s.name))){
     const set = new Set(); const kx = await sheetText(sh);
-    for (const m of kx.matchAll(ROW_RE)) for (const c of Object.values(readCells(m[2], sst))) if (typeof c.v === "string" && /^[A-Z]{2,8}\d{12,}$/.test(c.v.trim())) set.add(normInvNo(c.v));
+    let soCol = null, hdrRow = 0;
+    for (const m of kx.matchAll(ROW_RE)){
+      const cells = readCells(m[2], sst);
+      if (!soCol){ if (Object.values(cells).some(c => nk(c.v) === "stt")){ const hm = mapHeaders(Object.entries(cells).map(([col, c]) => ({col, text: typeof c.v === "string" ? c.v : ""}))); soCol = hm.so; hdrRow = +m[1]; } continue; }
+      const v = cells[soCol]?.v; if (typeof v === "string" && v.trim()) set.add(normInvNo(v));
+    }
     kyIndex[sh.name.replace(/^KỲ /, "").replace(".", "/")] = set;
   }
   const out = {zip, wbXml, wbRels, sst, sheets, data, sheetXml, rows, prevAdj, kyIndex};
@@ -1149,6 +1154,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
       let nv = null;
       if (/THÁNG\s*\d{1,2}\/\d{4}/i.test(c.v)) nv = c.v.replace(/THÁNG\s*\d{1,2}\/\d{4}/i, `THÁNG ${mm}/${yy}`);
       else if (x.r < H && /^BẢNG THEO DÕI$/i.test(c.v.trim())) nv = `BẢNG KÊ HÓA ĐƠN TIKTOK - KỲ KÊ KHAI THÁNG ${mm}/${yy}`;
+      else if (x.r < H && /^BẢNG THEO DÕI PHÍ QUẢNG CÁO META/i.test(c.v.trim())) nv = `BẢNG KÊ PHÍ QUẢNG CÁO META - KỲ KÊ KHAI THÁNG ${mm}/${yy}`;
       if (nv) t = setCell(t, col + x.r, nv);
     }
     // mẫu là sheet DATA: bỏ các ô tổng hợp phía trên (chỉ giữ tiêu đề)
@@ -1200,7 +1206,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
     if (tplTotal && p.r1 === tplTotal.r && p.r2 === tplTotal.r) return `${p.c1}${T}:${p.c2}${T}`;
     return null;
   }).filter(Boolean);
-  if (!tplTotal) merges.push(`A${T}:${hmap.loai || "I"}${T}`);
+  if (!tplTotal) merges.push(`A${T}:${hmap.tien && !hmap.thue ? colLet(colIdx(hmap.tien) - 1) : (hmap.loai || "I")}${T}`);
   nx = nx.replace(/<mergeCells\b[\s\S]*?<\/mergeCells>/, "");
   if (merges.length) nx = nx.replace("</sheetData>", `</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>`);
   nx = nx.replace(/<autoFilter\b[^>]*?\/>|<autoFilter\b[\s\S]*?<\/autoFilter>/, "");
@@ -1232,7 +1238,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
     });
   }
   const q = n => `'${n.replace(/'/g, "''")}'`;
-  const printArea = `${q(name)}!$A$1:$${hmap.tong || lastCol}$${T}`, printTitles = `${q(name)}!$${H}:$${H}`;
+  const printArea = `${q(name)}!$A$1:$${hmap.tong || (wb.data.kind === "meta" && hmap.tien) || lastCol}$${T}`, printTitles = `${q(name)}!$${H}:$${H}`;
   if (target){
     // xóa phần thừa (nếu sheet có quan hệ cũ vẫn giữ), cập nhật vùng in
     zip.file(target.path, nx);
@@ -2030,7 +2036,7 @@ renderAll();
 // ---------- Kê khai & in theo kỳ ----------
 st.kk = { bookId:null, ky:null, sel:{} };
 $("kkNgay").value = fmtDate({d:today.getDate(), m:today.getMonth()+1, y:today.getFullYear()});
-const kkBooks = () => loaded().filter(b => b.wb.data.kind === "tiktok");
+const kkBooks = () => loaded().filter(b => b.wb.data.cols.tt);
 const kyNum = k => { const m = String(k||"").match(/T(\d{2})\/(\d{4})/); return m ? +m[2]*100 + +m[1] : 0; };
 function kkInKy(b, r, ky){ return b.wb.data.cols.kykk ? r.kykk === ky : !!b.wb.kyIndex?.[ky]?.has(normInvNo(r.so)); }
 function kkSel(b, ky){
@@ -2068,8 +2074,8 @@ function renderKk(){
       const inK = kkInKy(b, r, ky), lockedOther = r.tt === "ĐÃ KÊ KHAI" && !inK;
       const tt = r.tt === "ĐÃ KÊ KHAI" ? `<span class="badge b-same">Đã kê khai</span>` : r.tt === "KHÔNG KÊ KHAI" ? `<span class="badge b-skip">Không kê khai</span>` : `<span class="badge b-new">Chưa kê khai</span>`;
       return `<tr class="${lockedOther?"off":""}"><td><input type="checkbox" data-r="${r.r}" ${sel.has(r.r)?"checked":""} ${lockedOther?"disabled title='Đã kê khai ở kỳ khác'":""}></td>
-        <td>${esc(r.stt ?? "")}</td><td>${esc(r.gh||"")}<div class="s">${esc(r.cn||"")}</div></td><td><b>${esc(r.so)}</b></td>
-        <td>${typeof r.ngay === "number" ? fmtDate(fromSerial(r.ngay)) : ""}</td><td>${esc(r.ky||"")}</td><td>${esc(r.ncc||"")}</td>
+        <td>${esc(r.stt ?? "")}</td><td>${esc(r.gh || r.loai || "")}<div class="s">${esc(r.cn||"")}</div></td><td><b>${esc(r.so)}</b></td>
+        <td>${typeof r.ngay === "number" ? fmtDate(fromSerial(r.ngay)) : ""}</td><td>${esc(typeof r.ky === "number" ? kyOf(fromSerial(r.ky).m, fromSerial(r.ky).y) : (r.ky||""))}</td><td>${esc(r.ncc || (b.wb.data.kind === "meta" ? "Meta" : ""))}</td>
         <td class="r ${r.tien<0?"neg":""}">${fmtN(r.tien)}</td><td>${tt}</td><td>${esc(r.kykk||"")}</td></tr>`;
     }).join("") + `</tbody></table>`;
 }
@@ -2114,7 +2120,7 @@ renderKk();
 
 // ---------- Tự tạo / cập nhật sheet in theo cột "KỲ KÊ KHAI" bạn gõ trong Excel ----------
 async function syncKySheets(){
-  for (const b of loaded().filter(b => b.wb.data.kind === "tiktok" && b.wb.data.cols.kykk && b.handle)){
+  for (const b of loaded().filter(b => b.wb.data.cols.kykk && b.handle)){
     const kys = [...new Set(b.wb.rows.map(r => String(r.kykk || "").trim()).filter(k => /^T\d{2}\/\d{4}$/.test(k)))];
     const known = Object.keys(b.wb.kyIndex || {});
     for (const ky of [...new Set([...kys, ...known])]){
