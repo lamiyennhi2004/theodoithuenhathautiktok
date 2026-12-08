@@ -199,6 +199,9 @@ button{white-space:nowrap}
 .tq-tip b{color:#fff}
 .st-chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600}
 .st-done{background:var(--ok-50);color:var(--ok)} .st-plan{background:var(--amb-50);color:var(--amb)} .st-mix{background:var(--blue-50);color:var(--blue)}
+
+.tq-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tq-kpi div{min-width:0}
 </style>
 </head>
 <body>
@@ -287,7 +290,7 @@ button{white-space:nowrap}
             <label class="s chkl" style="width:100%"><input type="checkbox" id="tqNet" checked> Hợp đồng NET: quy đổi chi phí ÷ (100% − GTGT − TNDN) như sheet THUẾ (TikTok ÷85%)</label>
           </div></details>
       </div>
-      <div class="kk-sum" id="tqKpi"></div>
+      <div class="kk-sum tq-kpi" id="tqKpi"></div>
       <div class="card" style="padding:14px 16px 8px;margin-bottom:12px">
         <div class="b" style="margin-bottom:2px" id="tqTitle">Thuế nhà thầu theo kỳ thuế (GTGT + TNDN)</div>
         <div class="legend" id="tqLegend"></div>
@@ -2366,7 +2369,7 @@ function renderTq(){
   for (const x of rows){ const k = [x.ky, x.kind, x.cn, x.ncc, x.st, detail && x.kind !== "meta" ? x.gh : ""].join("|"); const g0 = (grp[k] ??= {...x, tien:0, n:0}); g0.tien += x.tien; g0.n++; }
   const months = {}; const byCn = {};
   const lbl = gx => gx.cn + (gx.kind === "meta" ? " · Meta" : detail ? " · " + gx.gh + " · TikTok" : " · TikTok");
-  let K = { cost:0, done:0, plan:0, tt:0, fb:0 };
+  let K = { cost:0, done:0, plan:0, tt:0, fb:0, g:0, t:0 };
   for (const gx of Object.values(grp)){
     const tx = tqTax(gx.kind, gx.tien), tax = tx.g + tx.t;
     const dim = kySel ? lbl(gx) : gx.ky;
@@ -2376,17 +2379,20 @@ function renderTq(){
     const ck = lbl(gx);
     const c = byCn[ck] ??= { cn:ck, cost:0, done:0, plan:0, g:0, t:0, n:0 }; c.n += gx.n;
     c.cost += gx.tien; c[gx.st] += tax; c.g += tx.g; c.t += tx.t;
-    K.cost += gx.tien; K[gx.st] += tax; K[gx.kind === "meta" ? "fb" : "tt"] += tax;
+    K.cost += gx.tien; K[gx.st] += tax; K.g += tx.g; K.t += tx.t; K[gx.kind === "meta" ? "fb" : "tt"] += tax;
   }
   const list = Object.values(months).sort((a,b) => kySel ? a.ky.localeCompare(b.ky) : (kyNum(a.ky) || 1e9) - (kyNum(b.ky) || 1e9));
   const byKK = $("tqBy").value === "kykk";
   $("tqTitle").textContent = kySel ? `Thuế nhà thầu ${byKK ? "kỳ kê khai" : "kỳ thuế"} ${kySel} theo chi nhánh (GTGT + TNDN)` : byKK ? "Thuế nhà thầu theo kỳ kê khai (GTGT + TNDN) – cột cuối là phần chưa kê khai" : "Thuế nhà thầu theo kỳ thuế (GTGT + TNDN)";
   const sumTax = K.done + K.plan;
-  $("tqKpi").innerHTML = `<div><span>Chi phí sàn / quảng cáo ${ySel}</span><b>${fmtN(K.cost)}</b></div>
+  const per = kySel ? (/^T\d/.test(kySel) ? `kỳ ${kySel}` : kySel.toLowerCase()) : `năm ${ySel}`;
+  $("tqKpi").innerHTML = `<div><span>Chi phí sàn / quảng cáo ${per}</span><b>${fmtN(K.cost)}</b></div>
+    <div><span>Thuế GTGT ${per}</span><b>${fmtN(K.g)}</b></div>
+    <div><span>Thuế TNDN ${per}</span><b>${fmtN(K.t)}</b></div>
     <div><span>Tổng thuế nhà thầu</span><b>${fmtN(sumTax)}</b></div>
     <div><span>✓ Đã kê khai</span><b style="color:var(--ok)">${fmtN(K.done)}</b></div>
     <div><span>⏳ Dự kiến phải kê khai</span><b style="color:var(--amb)">${fmtN(K.plan)}</b></div>
-    <div><span>TikTok / Meta</span><b>${fmtN(K.tt)} <span class="s">/</span> ${fmtN(K.fb)}</b></div>`;
+`;
   // biểu đồ cột chồng: TikTok (hồng) · Meta (xanh); đặc = đã kê khai, sọc = dự kiến
   const segs = [["tt","done","sw-tt","TikTok – đã kê khai"],["tt","plan","hatch-tt","TikTok – dự kiến"],["fb","done","sw-fb","Meta – đã kê khai"],["fb","plan","hatch-fb","Meta – dự kiến"]]
     .filter(([k]) => nf ? (nf === "meta" ? k === "fb" : k === "tt") : true);
