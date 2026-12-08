@@ -186,13 +186,14 @@ button{white-space:nowrap}
 .sw-tt{background:var(--s-tt)} .sw-fb{background:var(--s-fb)}
 .hatch-tt{background:repeating-linear-gradient(45deg,var(--s-tt) 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px var(--s-tt)}
 .hatch-fb{background:repeating-linear-gradient(45deg,var(--s-fb) 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px var(--s-fb)}
-.tq-chart{position:relative;height:260px;display:flex;align-items:flex-end;gap:10px;padding:10px 0 26px 64px;border-bottom:1px solid var(--line)}
+.tq-chart{position:relative;height:274px;display:flex;align-items:flex-end;gap:10px;padding:10px 0 40px 64px;border-bottom:1px solid var(--line)}
 .tq-chart .grid-l{position:absolute;left:64px;right:0;border-top:1px dashed #eceef3;font-size:11px;color:var(--mut)}
 .tq-chart .grid-l span{position:absolute;left:-62px;top:-8px;width:56px;text-align:right}
 .tq-col{flex:1;display:flex;flex-direction:column-reverse;gap:2px;position:relative;height:100%;justify-content:flex-start;align-items:center;cursor:default}
 .tq-col .seg{width:min(46px,70%);border-radius:0}
 .tq-col .seg:last-child{border-radius:4px 4px 0 0}
-.tq-col .lb{position:absolute;bottom:-22px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.tq-col .lb{position:absolute;top:100%;margin-top:5px;font-size:11.5px;color:var(--mut);text-align:center;line-height:1.25;width:100%;overflow:hidden;text-overflow:ellipsis}
+.tq-col .lb span{font-size:10.5px;color:#9aa1ad}
 .tq-col:hover{background:#f7f8fa}
 .tq-tip{position:fixed;z-index:60;background:var(--tk-black);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25);line-height:1.6}
 .tq-tip b{color:#fff}
@@ -275,6 +276,7 @@ button{white-space:nowrap}
         <label class="f">Kỳ<select id="tqKy"><option value="">Tất cả các kỳ</option></select></label>
         <label class="f">Phạm vi<select id="tqScope"><option value="">Gộp tất cả chi nhánh</option></select></label>
         <label class="f">Nhà thầu<select id="tqNcc"><option value="">TikTok + Meta</option><option value="tiktok">Chỉ TikTok</option><option value="meta">Chỉ Meta</option></select></label>
+        <label class="s chkl" style="margin-top:16px"><input type="checkbox" id="tqGh"> Chi tiết từng gian hàng TikTok</label>
         <span class="sp"></span>
         <details class="set" id="tqSet" style="margin:0"><summary>Thuế suất</summary>
           <div class="grid">
@@ -2307,6 +2309,7 @@ for (const k of TQ_FIELDS){ const v = store.get(k); if (v != null) $(k).value = 
 if (store.get("tqNet") === "0") $("tqNet").checked = false;
 $("tqNet").onchange = () => { store.set("tqNet", $("tqNet").checked ? "1" : "0"); renderTq(); };
 ["tqYear","tqScope","tqNcc","tqKy"].forEach(id => $(id).onchange = renderTq);
+$("tqGh").checked = store.get("tqGh") === "1"; $("tqGh").onchange = () => { store.set("tqGh", $("tqGh").checked ? "1" : "0"); renderTq(); };
 $("tqBy").value = store.get("tqBy") || "ky"; $("tqBy").onchange = () => { store.set("tqBy", $("tqBy").value); $("tqKy").value = ""; renderTq(); };
 const pctv = id => (parseFloat(String($(id).value).replace(",", ".")) || 0) / 100;
 function tqRows(){
@@ -2327,7 +2330,7 @@ function tqRows(){
       const byKK = $("tqBy").value === "kykk";
       const key = byKK ? (st0 === "done" && kykk ? kykk : "Chưa kê khai") : ky;
       const year = byKK && st0 === "done" && kykk ? +kykk.slice(4) : +ky.slice(4);
-      out.push({ kind, ky: key, year, cn, ncc, tien: r.tien, st: st0, hasTT, book: b.name });
+      out.push({ kind, ky: key, year, cn, ncc, tien: r.tien, st: st0, hasTT, book: b.name, gh: String(r.gh || "").trim() || "(chưa ghi gian hàng)" });
     }
   }
   return out;
@@ -2357,19 +2360,21 @@ function renderTq(){
   const kySel = kyList.includes($("tqKy").value) ? $("tqKy").value : "";
   $("tqKy").innerHTML = `<option value="">Tất cả các kỳ</option>` + kyList.map(k => `<option ${k===kySel?"selected":""}>${esc(k)}</option>`).join("");
   const rows = kySel ? rowsY.filter(x => x.ky === kySel) : rowsY;
+  const detail = $("tqGh").checked && nf !== "meta";
   // gom theo kỳ / nhóm (kỳ, loại, chi nhánh, ncc) để làm tròn như sheet THUẾ
   const grp = {};
-  for (const x of rows){ const k = [x.ky, x.kind, x.cn, x.ncc, x.st].join("|"); (grp[k] ??= {...x, tien:0}).tien += x.tien; }
+  for (const x of rows){ const k = [x.ky, x.kind, x.cn, x.ncc, x.st, detail && x.kind !== "meta" ? x.gh : ""].join("|"); const g0 = (grp[k] ??= {...x, tien:0, n:0}); g0.tien += x.tien; g0.n++; }
   const months = {}; const byCn = {};
+  const lbl = gx => gx.cn + (gx.kind === "meta" ? " · Meta" : detail ? " · " + gx.gh + " · TikTok" : " · TikTok");
   let K = { cost:0, done:0, plan:0, tt:0, fb:0 };
   for (const gx of Object.values(grp)){
     const tx = tqTax(gx.kind, gx.tien), tax = tx.g + tx.t;
-    const dim = kySel ? gx.cn + (gx.kind === "meta" ? " · Meta" : " · TikTok") : gx.ky;
-    const m = months[dim] ??= { ky:dim, tt:{cost:0,g:0,t:0,done:0,plan:0}, fb:{cost:0,g:0,t:0,done:0,plan:0} };
+    const dim = kySel ? lbl(gx) : gx.ky;
+    const m = months[dim] ??= { ky:dim, n:0, tt:{cost:0,g:0,t:0,done:0,plan:0}, fb:{cost:0,g:0,t:0,done:0,plan:0} };
     const s = gx.kind === "meta" ? m.fb : m.tt;
-    s.cost += gx.tien; s.g += tx.g; s.t += tx.t; s[gx.st] += tax;
-    const ck = gx.cn + (gx.kind === "meta" ? " · Meta" : " · TikTok");
-    const c = byCn[ck] ??= { cn:ck, cost:0, done:0, plan:0, g:0, t:0 };
+    s.cost += gx.tien; s.g += tx.g; s.t += tx.t; s[gx.st] += tax; m.n += gx.n;
+    const ck = lbl(gx);
+    const c = byCn[ck] ??= { cn:ck, cost:0, done:0, plan:0, g:0, t:0, n:0 }; c.n += gx.n;
     c.cost += gx.tien; c[gx.st] += tax; c.g += tx.g; c.t += tx.t;
     K.cost += gx.tien; K[gx.st] += tax; K[gx.kind === "meta" ? "fb" : "tt"] += tax;
   }
@@ -2390,8 +2395,8 @@ function renderTq(){
   const step = (() => { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return Math.ceil(raw / p) * p; })();
   const top = step * 4, H = 224;
   const short = v => { const f = (x, u) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace(".", ",")) + u; return v >= 1e9 ? f(Math.round(v/1e8)/10, " tỷ") : v >= 1e6 ? f(Math.round(v/1e5)/10, " tr") : v >= 1e3 ? f(Math.round(v/100)/10, "k") : String(v); };
-  let html = ""; for (let i = 0; i <= 4; i++) html += `<div class="grid-l" style="bottom:${26 + i * H / 4}px"><span>${short(step * i)}</span></div>`;
-  html += list.map((m, i) => `<div class="tq-col" data-i="${i}">${segs.map(([k, s, c]) => { const v = m[k][s]; return v > 0 ? `<div class="seg ${c}" style="height:${Math.max(2, v / top * H)}px"></div>` : ""; }).join("")}<div class="lb">${kySel ? esc(m.ky) : /^T\d/.test(m.ky) ? m.ky.slice(0,3) : "Chưa KK"}</div></div>`).join("");
+  let html = ""; for (let i = 0; i <= 4; i++) html += `<div class="grid-l" style="bottom:${40 + i * H / 4}px"><span>${short(step * i)}</span></div>`;
+  html += list.map((m, i) => `<div class="tq-col" data-i="${i}">${segs.map(([k, s, c]) => { const v = m[k][s]; return v > 0 ? `<div class="seg ${c}" style="height:${Math.max(2, v / top * H)}px"></div>` : ""; }).join("")}<div class="lb">${kySel ? (() => { const p = m.ky.split(" · "); return `${esc(p.length === 3 ? p[1] : p[1] === "Meta" ? "Meta" : "TikTok")}<br><span>${esc(p[0])}</span>`; })() : /^T\d/.test(m.ky) ? m.ky.slice(0,3) : "Chưa KK"}</div></div>`).join("");
   $("tqChart").innerHTML = html;
   $("tqChart").onmousemove = e => {
     const col = e.target.closest(".tq-col"); let tip = document.querySelector(".tq-tip");
@@ -2407,19 +2412,19 @@ function renderTq(){
   const showT = !nf || nf === "tiktok", showM = !nf || nf === "meta";
   if (kySel){
     const badge = k => /Meta$/.test(k) ? `<span class="badge b-meta">Meta</span>` : `<span class="badge b-tt">TikTok</span>`;
-    const R = list.map(m => { const x = /Meta$/.test(m.ky) ? m.fb : m.tt; return { k:m.ky, cn:m.ky.replace(/ · (Meta|TikTok)$/, ""), x, m }; });
+    const R = list.map(m => { const x = /Meta$/.test(m.ky) ? m.fb : m.tt; const parts = m.ky.split(" · "); return { k:m.ky, cn:parts[0], gh: parts.length === 3 ? parts[1] : "", x, m }; });
     const sumR = R.reduce((a, r) => (a.cost += r.x.cost, a.g += r.x.g, a.t += r.x.t, a), {cost:0,g:0,t:0});
-    $("tqTable").innerHTML = `<table><thead><tr><th>Chi nhánh</th><th>Nhà thầu</th><th class="r">Chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th><th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
-      R.map(r => `<tr><td><b>${esc(r.cn)}</b></td><td>${badge(r.k)}</td><td class="r">${fmtN(r.x.cost)}</td><td class="r">${fmtN(r.x.g)}</td><td class="r">${fmtN(r.x.t)}</td><td class="r"><b>${fmtN(r.x.g + r.x.t)}</b></td><td>${chip(r.m)}</td></tr>`).join("") +
-      `</tbody><tfoot><tr><td colspan="2">Cộng kỳ ${kySel}</td><td class="r">${fmtN(sumR.cost)}</td><td class="r">${fmtN(sumR.g)}</td><td class="r">${fmtN(sumR.t)}</td><td class="r">${fmtN(sumR.g + sumR.t)}</td><td></td></tr></tfoot></table>`;
+    $("tqTable").innerHTML = `<table><thead><tr><th>Chi nhánh</th>${detail ? "<th>Gian hàng</th>" : ""}<th>Nhà thầu</th><th class="r">Số chứng từ</th><th class="r">Chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th><th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
+      R.map(r => `<tr><td><b>${esc(r.cn)}</b></td>${detail ? `<td>${esc(r.gh || "—")}</td>` : ""}<td>${badge(r.k)}</td><td class="r">${r.m.n}</td><td class="r">${fmtN(r.x.cost)}</td><td class="r">${fmtN(r.x.g)}</td><td class="r">${fmtN(r.x.t)}</td><td class="r"><b>${fmtN(r.x.g + r.x.t)}</b></td><td>${chip(r.m)}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td colspan="${detail ? 3 : 2}">Cộng kỳ ${kySel}</td><td class="r">${R.reduce((a,r)=>a+r.m.n,0)}</td><td class="r">${fmtN(sumR.cost)}</td><td class="r">${fmtN(sumR.g)}</td><td class="r">${fmtN(sumR.t)}</td><td class="r">${fmtN(sumR.g + sumR.t)}</td><td></td></tr></tfoot></table>`;
   } else
   $("tqTable").innerHTML = `<table><thead><tr><th>${kySel ? "Chi nhánh" : byKK ? "Kỳ kê khai" : "Kỳ thuế"}</th>${showT?`<th class="r">TikTok – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}${showM?`<th class="r">Meta – chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th>`:""}<th class="r">Tổng thuế</th><th>Trạng thái</th></tr></thead><tbody>` +
     list.map(m => `<tr><td><b>${m.ky}</b></td>${showT?`<td class="r">${fmtN(m.tt.cost)}</td><td class="r">${fmtN(m.tt.g)}</td><td class="r">${fmtN(m.tt.t)}</td>`:""}${showM?`<td class="r">${fmtN(m.fb.cost)}</td><td class="r">${fmtN(m.fb.g)}</td><td class="r">${fmtN(m.fb.t)}</td>`:""}<td class="r"><b>${fmtN(m.tt.g+m.tt.t+m.fb.g+m.fb.t)}</b></td><td>${chip(m)}</td></tr>`).join("") +
     `</tbody><tfoot><tr><td>${kySel ? "Cộng kỳ " + kySel : "Cả năm " + ySel}</td>${showT?`<td class="r">${fmtN(T.tt.cost)}</td><td class="r">${fmtN(T.tt.g)}</td><td class="r">${fmtN(T.tt.t)}</td>`:""}${showM?`<td class="r">${fmtN(T.fb.cost)}</td><td class="r">${fmtN(T.fb.g)}</td><td class="r">${fmtN(T.fb.t)}</td>`:""}<td class="r">${fmtN(T.tt.g+T.tt.t+T.fb.g+T.fb.t)}</td><td></td></tr></tfoot></table>`;
   // bảng theo chi nhánh
   const cl = Object.values(byCn).sort((a,b) => a.cn.localeCompare(b.cn));
-  $("tqCn").innerHTML = sc || kySel ? "" : `<table><thead><tr><th>Chi nhánh</th><th class="r">Chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th><th class="r">✓ Đã kê khai</th><th class="r">⏳ Dự kiến</th></tr></thead><tbody>` +
-    cl.map(c => `<tr><td><b>${esc(c.cn.replace(/ · (Meta|TikTok)$/, ""))}</b> ${/Meta$/.test(c.cn) ? `<span class="badge b-meta">Meta</span>` : `<span class="badge b-tt">TikTok</span>`}</td><td class="r">${fmtN(c.cost)}</td><td class="r">${fmtN(c.g)}</td><td class="r">${fmtN(c.t)}</td><td class="r" style="color:var(--ok)">${fmtN(c.done)}</td><td class="r" style="color:var(--amb)">${fmtN(c.plan)}</td></tr>`).join("") + `</tbody></table>`;
+  $("tqCn").innerHTML = (sc && !detail) || kySel ? "" : `<table><thead><tr><th>Chi nhánh</th>${detail ? "<th>Gian hàng</th>" : ""}<th class="r">Số chứng từ</th><th class="r">Chi phí</th><th class="r">GTGT</th><th class="r">TNDN</th><th class="r">✓ Đã kê khai</th><th class="r">⏳ Dự kiến</th></tr></thead><tbody>` +
+    cl.map(c => { const p = c.cn.split(" · "); return `<tr><td><b>${esc(p[0])}</b> ${/Meta$/.test(c.cn) ? `<span class="badge b-meta">Meta</span>` : `<span class="badge b-tt">TikTok</span>`}</td>${detail ? `<td>${esc(p.length === 3 ? p[1] : "—")}</td>` : ""}<td class="r">${c.n}</td><td class="r">${fmtN(c.cost)}</td><td class="r">${fmtN(c.g)}</td><td class="r">${fmtN(c.t)}</td><td class="r" style="color:var(--ok)">${fmtN(c.done)}</td><td class="r" style="color:var(--amb)">${fmtN(c.plan)}</td></tr>`; }).join("") + `</tbody></table>`;
   const noTT = [...new Set(all.filter(x => !x.hasTT).map(x => x.book))];
   $("tqNote").innerHTML = `Thuế tính theo thuế suất ở mục “Thuế suất”${$("tqNet").checked ? ", có quy đổi hợp đồng NET" : ""}, làm tròn theo từng kỳ – nhà thầu – chi nhánh như sheet THUẾ. “Đã kê khai” = chứng từ có Tình trạng ĐÃ KÊ KHAI; “Dự kiến” = chưa kê khai.` +
     (noTT.length ? ` <b>Lưu ý:</b> ${esc(noTT.join(", "))} chưa có cột “Tình trạng kê khai” nên được tính là dự kiến – thêm cột này vào file để trang phân biệt đã/chưa kê khai.` : "");
