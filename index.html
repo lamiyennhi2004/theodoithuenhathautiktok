@@ -592,6 +592,7 @@ async function loadWorkbook(buf){
 }
 
 // ---------- XLSX ghi ----------
+const rNs = wbXml => /<workbook\b[^>]*\sxmlns:r=/.test(wbXml) ? "" : ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 function cellXml(ref, s, val, f){
   const sa = s!=null ? ` s="${s}"` : "";
   if (f) return `<c r="${ref}"${sa}><f>${xesc(f)}</f>${val!=null && val!=="" ? `<v>${val}</v>` : ""}</c>`;
@@ -944,7 +945,7 @@ async function buildOutput(wb, plan){
       relsXml = relsXml.replace("</Relationships>", `<Relationship Id="rId${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/></Relationships>`);
       zip.file("xl/_rels/workbook.xml.rels", relsXml);
       const sid = Math.max(...[...wbXml.matchAll(/sheetId="(\d+)"/g)].map(m=>+m[1])) + 1;
-      wbXml = wbXml.replace("</sheets>", `<sheet name="${xesc(ADJ_SHEET)}" sheetId="${sid}" r:id="rId${rid}"/></sheets>`);
+      wbXml = wbXml.replace("</sheets>", `<sheet${rNs(wbXml)} name="${xesc(ADJ_SHEET)}" sheetId="${sid}" r:id="rId${rid}"/></sheets>`);
       let ct = await zip.file("[Content_Types].xml").async("string");
       ct = ct.replace("</Types>", `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
       zip.file("[Content_Types].xml", ct);
@@ -1018,6 +1019,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   const kySheets = wb.sheets.filter(s => /^KỲ T\d{2}\.\d{4}$/.test(s.name));
   const target = wb.sheets.find(s => s.name === name);
   const tplSheet = target || kySheets.sort((a,b) => kyKey(b.name) - kyKey(a.name))[0] || wb.data.sheet;
+  const fromData = tplSheet === wb.data.sheet;
   let tx = await zip.file(tplSheet.path).async("string");
   // phân tích mẫu
   const rowsT = [...tx.matchAll(ROW_RE)].map(m => ({r:+m[1], text:m[0], inner:m[2], cells:readCells(m[2], wb.sst)}));
@@ -1038,9 +1040,14 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
       if (typeof c.v !== "string") continue;
       let nv = null;
       if (/THÁNG\s*\d{1,2}\/\d{4}/i.test(c.v)) nv = c.v.replace(/THÁNG\s*\d{1,2}\/\d{4}/i, `THÁNG ${mm}/${yy}`);
-      else if (x.r < H && /^BẢNG THEO DÕI$/i.test(c.v.trim())) nv = `BẢNG KÊ HÓA ĐƠN - KỲ KÊ KHAI THÁNG ${mm}/${yy}`;
+      else if (x.r < H && /^BẢNG THEO DÕI$/i.test(c.v.trim())) nv = `BẢNG KÊ HÓA ĐƠN TIKTOK - KỲ KÊ KHAI THÁNG ${mm}/${yy}`;
       if (nv) t = setCell(t, col + x.r, nv);
     }
+    // mẫu là sheet DATA: bỏ các ô tổng hợp phía trên (chỉ giữ tiêu đề)
+    if (fromData && x.r < H) t = t.replace(CELL_RE, (cell, col, rr, attrs, inner) => {
+      const v = cellValue(attrs, inner, wb.sst);
+      return typeof v === "string" && /BẢNG/i.test(v) ? cell : "";
+    });
     out.push(t);
   }
   // dòng dữ liệu
@@ -1050,7 +1057,12 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
     const cells = cols.map(col => {
       const c = tplData.cells[col]; const s = c?.s; const k = keyOf[col];
       const tf = (c?.inner || "").match(/<f>([\s\S]+?)<\/f>/);
-      if (tf) return cellXml(col + r, s, null, xunesc(tf[1]).replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${tplData.r}(?!\\d)`, "g"), `$1${r}`));
+      if (tf){
+        const f0 = xunesc(tf[1]);
+        if (/\[#This Row\]|\w\[/.test(f0)){ // công thức theo Table của sheet DATA → đổi sang công thức thường
+          if (k === "tong" && hmap.tien && hmap.thue) return cellXml(col + r, s, null, `${hmap.tien}${r}+${hmap.thue}${r}`);
+        } else return cellXml(col + r, s, null, f0.replace(new RegExp(`(?<![A-Za-z0-9_\\[])(\\$?[A-Z]{1,3}\\$?)${tplData.r}(?!\\d)`, "g"), `$1${r}`));
+      }
       let v = k ? rec[k] : null;
       if (k === "mst" && v != null) v = String(v);
       return cellXml(col + r, s, v ?? "", null);
@@ -1076,7 +1088,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   let nx = tx.replace(/<sheetData>[\s\S]*<\/sheetData>|<sheetData\/>/, `<sheetData>${out.join("")}</sheetData>`);
   const merges = [...tx.matchAll(/<mergeCell ref="([^"]+)"\/>/g)].map(m => m[1]).map(ref => {
     const p = parseRef(ref);
-    if (p.r2 <= H) return ref;
+    if (p.r2 <= H) return fromData && p.r1 < H && hmap.tong && colIdx(p.c2) < colIdx(hmap.tong) && colIdx(p.c1) < colIdx(hmap.tong) ? `${p.c1}${p.r1}:${hmap.tong}${p.r2}` : ref;
     if (tplTotal && p.r1 === tplTotal.r && p.r2 === tplTotal.r) return `${p.c1}${T}:${p.c2}${T}`;
     return null;
   }).filter(Boolean);
@@ -1094,6 +1106,23 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   if (!/<pageSetup\b/.test(nx)) nx = nx.replace(/(<\/sheetData>(?:<mergeCells[\s\S]*?<\/mergeCells>)?)/, `$1<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.25" footer="0.3"/><pageSetup paperSize="9" fitToHeight="0" orientation="landscape"/>`);
   else nx = nx.replace(/<pageSetup\b([^>]*?)\/>/, (m, a) => `<pageSetup${a.replace(/\s(paperSize|orientation)="[^"]*"/g, "")} paperSize="9" orientation="landscape"/>`);
   if (!/fitToPage="1"/.test(nx)) nx = /<sheetPr\b/.test(nx) ? nx.replace(/<sheetPr\b([^>]*)\/>/, `<sheetPr$1><pageSetUpPr fitToPage="1"/></sheetPr>`).replace(/<sheetPr\b([^>]*)>(?!<pageSetUpPr)/, `<sheetPr$1><pageSetUpPr fitToPage="1"/>`) : nx.replace(/(<worksheet\b[^>]*>)/, `$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>`);
+  // mẫu là sheet DATA: ẩn cột Chi nhánh / Gian hàng như bảng kê kỳ đã in
+  if (fromData){
+    const hide = new Set([hmap.cn, hmap.gh].filter(Boolean).map(colIdx));
+    nx = nx.replace(/<cols>([\s\S]*?)<\/cols>/, (all, inner) => {
+      const parts = [];
+      for (const m of inner.matchAll(/<col\b([^>]*?)\/>/g)){
+        const a0 = m[1]; const mn = +attr("<x"+a0+">","min"), mx = +attr("<x"+a0+">","max");
+        let start = mn;
+        const emit = (x, y, h) => parts.push(`<col${a0.replace(/\smin="\d+"/, ` min="${x}"`).replace(/\smax="\d+"/, ` max="${y}"`).replace(/\shidden="\d"/, "")}${h ? ' hidden="1"' : ""}/>`);
+        for (let c = mn; c <= mx; c++){
+          if (hide.has(c)){ if (c > start) emit(start, c-1, false); emit(c, c, true); start = c + 1; }
+        }
+        if (start <= mx) emit(start, mx, false);
+      }
+      return `<cols>${parts.join("")}</cols>`;
+    });
+  }
   const q = n => `'${n.replace(/'/g, "''")}'`;
   const printArea = `${q(name)}!$A$1:$${hmap.tong || lastCol}$${T}`, printTitles = `${q(name)}!$${H}:$${H}`;
   if (target){
@@ -1114,7 +1143,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   const path = `xl/worksheets/sheet${n}.xml`;
   let ct = await zip.file("[Content_Types].xml").async("string");
   // chép hình (logo) của sheet mẫu
-  nx = nx.replace(/<drawing r:id="[^"]*"\/>/, "");
+  nx = nx.replace(/<drawing\b[^>]*\/>/g, "");
   const tplRels = zip.file(tplSheet.path.replace(/([^\/]+)$/, "_rels/$1.rels"));
   if (tplRels){
     const rels = parseRels(await tplRels.async("string"));
@@ -1126,9 +1155,11 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
       if (drel) zip.file(`xl/drawings/_rels/drawing${k}.xml.rels`, await drel.async("string"));
       ct = ct.replace("</Types>", `<Override PartName="/xl/drawings/drawing${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`);
       zip.file(path.replace(/([^\/]+)$/, "_rels/$1.rels"), `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${k}.xml"/></Relationships>`);
-      nx = nx.replace("</worksheet>", `<drawing r:id="rId1"/></worksheet>`);
-      // <drawing> phải đứng sau pageSetup/headerFooter: chuyển về đúng chỗ nếu có phần tử phía sau
-      nx = nx.replace(/(<drawing r:id="rId1"\/>)([\s\S]*?)(<\/worksheet>)/, "$2$1$3");
+      const dr = /<worksheet\b[^>]*\sxmlns:r=/.test(nx) ? `<drawing r:id="rId1"/>` : `<drawing xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/>`;
+      // <drawing> đứng ngay sau pageSetup/headerFooter (trước legacyDrawing, tableParts, extLst)
+      if (/<\/headerFooter>|<headerFooter\b[^>]*\/>/.test(nx)) nx = nx.replace(/(<\/headerFooter>|<headerFooter\b[^>]*\/>)/, `$1${dr}`);
+      else if (/<pageSetup\b[^>]*\/>/.test(nx)) nx = nx.replace(/(<pageSetup\b[^>]*\/>)/, `$1${dr}`);
+      else nx = nx.replace("</worksheet>", `${dr}</worksheet>`);
       break;
     }
   }
@@ -1141,7 +1172,7 @@ async function buildKySheet(wb, wbXml, ky, recs, log){
   zip.file("xl/_rels/workbook.xml.rels", relsXml);
   const newIdx = tplSheet.idx + 1;
   const sid = Math.max(...[...wbXml.matchAll(/sheetId="(\d+)"/g)].map(m=>+m[1])) + 1;
-  wbXml = wbXml.replace(tplSheet.tag, tplSheet.tag + `<sheet name="${xesc(name)}" sheetId="${sid}" r:id="rId${rid}"/>`);
+  wbXml = wbXml.replace(tplSheet.tag, tplSheet.tag + `<sheet${rNs(wbXml)} name="${xesc(name)}" sheetId="${sid}" r:id="rId${rid}"/>`);
   wbXml = wbXml.replace(/localSheetId="(\d+)"/g, (m, k) => `localSheetId="${+k >= newIdx ? +k + 1 : k}"`);
   const dn = `<definedName name="_xlnm.Print_Area" localSheetId="${newIdx}">${xesc(printArea)}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="${newIdx}">${xesc(printTitles)}</definedName>`;
   if (/<definedNames>/.test(wbXml)) wbXml = wbXml.replace("</definedNames>", dn + "</definedNames>");
