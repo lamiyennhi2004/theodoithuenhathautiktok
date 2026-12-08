@@ -177,6 +177,7 @@ tr.off td{color:#a0a7b4}
 .hero-logo{width:150px;height:150px;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0,.12);margin-bottom:10px}
 .tpl-box{display:flex;gap:6px;align-items:center;margin:8px 14px 2px;font-size:12px;color:var(--mut)}
 button.link.fbl{color:var(--fb)}
+button{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -215,6 +216,7 @@ button.link.fbl{color:var(--fb)}
     <div class="tabs">
       <button class="tab on" data-t="kq">Hóa đơn mới<span class="cnt" id="nKq">0</span></button>
       <button class="tab" data-t="kk">Kê khai &amp; in theo kỳ</button>
+      <button class="tab" data-t="am">Xuất AMIS</button>
       <button class="tab" data-t="bk">Bảng kê điều chỉnh<span class="cnt" id="nBk">0</span></button>
       <button class="tab" data-t="tl">Thiết lập thư mục<span class="cnt" id="nTl">0</span></button>
       <button class="tab" data-t="nk">Nhật ký</button>
@@ -258,6 +260,37 @@ button.link.fbl{color:var(--fb)}
       <div class="kk-sum" id="kkSum"></div>
       <div class="card" id="kk"></div>
       <div class="s" style="margin-top:8px">Tick chứng từ đưa vào kỳ → bấm <b>Chốt kỳ</b>: cột Tình trạng / Kỳ kê khai / Ngày kê khai trong sheet theo dõi được cập nhật và sheet <b>“KỲ Tmm.yyyy”</b> được tạo (hoặc làm lại) theo mẫu kỳ trước, sẵn để in A4 ngang. Bỏ tick để rút chứng từ ra khỏi kỳ.</div>
+    </div>
+
+    <div class="pane hidden" id="pAm">
+      <div class="bar" style="color:var(--ink)">
+        <label class="f">Lấy hóa đơn theo<select id="amBy"><option value="kykk">Kỳ kê khai</option><option value="ky">Kỳ thuế</option></select></label>
+        <label class="f">Kỳ<select id="amKy"></select></label>
+        <label class="s chkl" style="margin-top:16px"><input type="checkbox" id="amCN"> Gồm chứng từ điều chỉnh giảm (số âm)</label>
+        <span class="sp"></span>
+        <button class="pri" id="amAll">⬇ Tải gộp tất cả chi nhánh</button>
+        <button id="amZip">⬇ Tải từng chi nhánh (.zip)</button>
+      </div>
+      <div class="kk-sum" id="amSum"></div>
+      <div class="card" id="amCnList"></div>
+      <details class="set" id="amSet" style="margin-top:12px">
+        <summary>Thiết lập mẫu AMIS (Mua dịch vụ)</summary>
+        <div class="grid">
+          <label class="f">Tiền tố số chứng từ<input type="text" id="amPrefix" class="w-s" value="MDV"></label>
+          <label class="f">Số bắt đầu<input type="text" id="amStart" class="w-s num" value="1"></label>
+          <label class="f">Mã dịch vụ<input type="text" id="amMaDV" class="w-m" value="CPTikTok"></label>
+          <label class="f">TK chi phí<input type="text" id="amTkCP" class="w-s" value="6421"></label>
+          <label class="f">TK công nợ<input type="text" id="amTkNo" class="w-s" value="331"></label>
+          <label class="f">TK thuế GTGT<input type="text" id="amTkThue" class="w-s" value="1331"></label>
+          <label class="f">% thuế GTGT<input type="text" id="amVat" class="w-s" value="KCT"></label>
+          <label class="f">Nhóm HHDV<input type="text" id="amNhom" class="w-s" value="4"></label>
+          <label class="f">Là CP mua hàng<select id="amLaCP"><option>Không</option><option>Có</option></select></label>
+          <label class="f" style="flex:1;min-width:300px">Diễn giải<input type="text" id="amDG" value="Chi phí sàn tháng {thang} - {gianhang}"></label>
+        </div>
+        <div class="s" style="padding:0 14px 6px">Diễn giải dùng được: {thang} = tháng/năm kỳ thuế, {gianhang} = tên gian hàng, {chinhanh}, {sohd}.</div>
+        <div style="padding:0 14px 14px"><div class="s b" style="margin-bottom:4px">Tên dịch vụ (tiếng Việt) cho từng loại phí trên hóa đơn</div><div class="card" id="amMap"></div></div>
+      </details>
+      <div class="s" style="margin-top:8px">Mỗi hóa đơn là 1 chứng từ mua dịch vụ, mỗi loại phí trên hóa đơn PDF là 1 dòng hàng tiền (như chứng từ MH trên AMIS). Số chứng từ tự tăng; lần tải sau trang nhớ số tiếp theo.</div>
     </div>
 
     <div class="pane hidden" id="pBk">
@@ -1925,7 +1958,7 @@ $("addAdj").onclick = () => {
 };
 
 // ---------- chung ----------
-function showTab(t){ document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t)); for (const [k,id] of [["kq","pKq"],["kk","pKk"],["bk","pBk"],["tl","pTl"],["nk","pNk"]]) $(id).classList.toggle("hidden", t !== k); }
+function showTab(t){ document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t)); for (const [k,id] of [["kq","pKq"],["kk","pKk"],["am","pAm"],["bk","pBk"],["tl","pTl"],["nk","pNk"]]) $(id).classList.toggle("hidden", t !== k); }
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showTab(b.dataset.t); };
 function updateBtns(){
   const n = allFiles().filter(f => f.status === "new" && f.include).length;
@@ -1933,7 +1966,7 @@ function updateBtns(){
   $("btnSave").disabled = !n && !adjDirty; $("btnDl").disabled = !n && !st.adj.length;
   $("btnSave").textContent = n ? `Ghi ${n} hóa đơn thẳng vào Excel` : "Ghi thẳng vào Excel";
 }
-function renderAll(){ renderSources(); renderFiles(); renderKq(); renderKk(); renderBk(); renderTl(); renderLog(); updateBtns(); updateAutoText();
+function renderAll(){ renderSources(); renderFiles(); renderKq(); renderKk(); renderAm(); renderBk(); renderTl(); renderLog(); updateBtns(); updateAutoText();
   const started = st.dirs.length || st.books.length; $("hero").classList.toggle("hidden", !!started); $("kqWrap").classList.toggle("hidden", !started); }
 $("heroBtn").onclick = () => $("addDir").onclick();
 renderAll();
@@ -2062,6 +2095,147 @@ document.addEventListener("click", e => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   msg(`Đã tải <b>${esc(t.name)}</b>. Bỏ vào thư mục gốc, đổi tên theo chi nhánh rồi bấm ↻ Quét ngay.`);
 });
+
+
+// ---------- Xuất mẫu nhập AMIS (Mua dịch vụ) ----------
+const AM_MAP_DEF = {
+  "Order Processing Fee":"Phí xử lý đơn hàng", "SFR service fee":"Phí dịch vụ SFR", "TikTok Shop commission fee":"Phí hoa hồng TikTok Shop",
+  "Transaction fee":"Phí giao dịch", "Voucher Xtra Service Fee":"Phí dịch vụ Voucher Xtra", "Exclusive benefits access fee":"Phí truy cập quyền lợi độc quyền",
+  "Domestic delivery shipping fee":"Phí vận chuyển nội địa", "Logistics Service Fee":"Phí dịch vụ logistics" };
+const NCC_ADDR = { "9000000084":"1 Raffles Quay #26-10, Singapore (048583)", "9000000408":"77 Robinson Road, #06-03 Robinson 77, Singapore 068896" };
+const amKey = d => String(d||"").toLowerCase().replace(/[^a-z]/g,"").replace(/e/g,"");   // bỏ chữ "e" vì PDF đôi khi mất chữ E hoa
+st.am = { map: Object.assign({}, AM_MAP_DEF, store.json("amMap", {})), ky:null };
+const AM_FIELDS = ["amPrefix","amStart","amMaDV","amTkCP","amTkNo","amTkThue","amVat","amNhom","amLaCP","amDG"];
+for (const k of AM_FIELDS){ const v = store.get(k); if (v != null) $(k).value = v; $(k).addEventListener("change", () => { store.set(k, $(k).value); renderAm(); }); }
+function amViet(desc){
+  const k = amKey(desc);
+  for (const [en, vi] of Object.entries(st.am.map)) if (amKey(en) === k) return vi;
+  return desc;
+}
+function amLinesFor(row){
+  // lấy các dòng phí từ PDF đã quét
+  const n = normInvNo(row.so);
+  const f = allFiles().find(x => x.doc && x.doc.so && normInvNo(x.doc.so) === n);
+  const d = f?.doc;
+  const sign = row.tien < 0 ? -1 : 1;
+  if (d && d.lines && d.lines.length){
+    const lines = d.lines.map(l => ({ name: amViet(l.desc), en:l.desc, amt: sign * Math.abs(l.excl) }));
+    const sum = lines.reduce((a,l) => a + l.amt, 0);
+    if (Math.round(sum) === Math.round(row.tien)) return { lines, ok:true };
+    return { lines:[{ name:"Chi phí sàn TikTok", amt:row.tien }], ok:false, why:"Tổng các dòng phí trên PDF khác số trong Excel" };
+  }
+  return { lines:[{ name:"Chi phí sàn TikTok", amt:row.tien }], ok:false, why: f ? "PDF không có chi tiết phí" : "Không thấy PDF của hóa đơn này trong thư mục" };
+}
+function amRows(){
+  const by = $("amBy").value, ky = st.am.ky, withCN = $("amCN").checked;
+  const out = [];
+  for (const b of loaded().filter(b => b.wb.data.kind === "tiktok")){
+    for (const r of b.wb.rows){
+      const k = by === "kykk" ? String(r.kykk||"").trim() : String(r.ky||"").trim();
+      if (k !== ky || !r.so) continue;
+      const isCN = /điều chỉnh/i.test(r.loai || "") || (r.tien||0) < 0;
+      if (isCN && !withCN) continue;
+      out.push({ b, r, cn: String(r.cn || b.name.split("_")[0] || "").trim(), isCN });
+    }
+  }
+  return out.sort((x,y) => x.cn.localeCompare(y.cn) || String(x.r.gh||"").localeCompare(String(y.r.gh||"")) || ((x.r.ngay||0) - (y.r.ngay||0)) || String(x.r.so).localeCompare(String(y.r.so)));
+}
+function renderAm(){
+  if (!st.am) return;
+  const books = loaded().filter(b => b.wb.data.kind === "tiktok");
+  const by = $("amBy").value;
+  const kys = new Set(); books.forEach(b => b.wb.rows.forEach(r => { const k = String((by === "kykk" ? r.kykk : r.ky) || "").trim(); if (/^T\d{2}\/\d{4}$/.test(k)) kys.add(k); }));
+  const list = [...kys].sort((a,b) => kyNum(b) - kyNum(a));
+  if (!st.am.ky || !kys.has(st.am.ky)) st.am.ky = list[0] || null;
+  $("amKy").innerHTML = list.map(k => `<option ${k===st.am.ky?"selected":""}>${k}</option>`).join("") || `<option value="">(chưa có)</option>`;
+  // bảng tên dịch vụ
+  $("amMap").innerHTML = `<table><thead><tr><th>Tên phí trên hóa đơn</th><th>Tên dịch vụ đưa vào AMIS</th></tr></thead><tbody>` +
+    Object.entries(st.am.map).map(([en, vi]) => `<tr><td>${esc(en)}</td><td><input type="text" data-en="${esc(en)}" value="${esc(vi)}"></td></tr>`).join("") + `</tbody></table>`;
+  if (!st.am.ky){ $("amSum").innerHTML = ""; $("amCnList").innerHTML = `<div class="empty">Chưa có hóa đơn nào có ${by==="kykk"?"Kỳ kê khai":"Kỳ thuế"}. Chốt kỳ ở tab “Kê khai & in theo kỳ” trước.</div>`; $("amAll").disabled = $("amZip").disabled = true; return; }
+  const rows = amRows();
+  const groups = {}; rows.forEach(x => (groups[x.cn] ??= []).push(x));
+  let warn = 0, nLines = 0;
+  rows.forEach(x => { const l = amLinesFor(x.r); x.lines = l; if (!l.ok) warn++; nLines += l.lines.length; });
+  const tot = rows.reduce((a,x) => a + (x.r.tien||0), 0);
+  $("amSum").innerHTML = `<div><span>Kỳ</span><b>${esc(st.am.ky)}</b></div><div><span>Số hóa đơn</span><b>${rows.length}</b></div><div><span>Số dòng hàng tiền</span><b>${nLines}</b></div><div><span>Tổng tiền</span><b>${fmtN(tot)}</b></div><div><span>Chi nhánh</span><b>${Object.keys(groups).length}</b></div>`;
+  $("amCnList").innerHTML = rows.length ? `<table><thead><tr><th>Chi nhánh</th><th class="r">Hóa đơn</th><th class="r">Tổng tiền</th><th>Gian hàng</th><th>Lưu ý</th><th></th></tr></thead><tbody>` +
+    Object.entries(groups).map(([cn, xs]) => {
+      const w = xs.filter(x => !x.lines.ok);
+      return `<tr><td><b>${esc(cn)}</b></td><td class="r">${xs.length}</td><td class="r">${fmtN(xs.reduce((a,x)=>a+(x.r.tien||0),0))}</td>
+        <td class="s">${esc([...new Set(xs.map(x => x.r.gh))].join(", "))}</td>
+        <td class="s" style="color:${w.length?"var(--amb)":"var(--ok)"}">${w.length ? `⚠ ${w.length} hóa đơn chỉ có 1 dòng tổng: ${esc(w.map(x => x.r.so + " (" + x.lines.why + ")").join("; "))}` : "✓ Đủ chi tiết phí"}</td>
+        <td><button data-amcn="${esc(cn)}">⬇ Tải</button></td></tr>`;
+    }).join("") + `</tbody></table>` : `<div class="empty">Không có hóa đơn nào ở kỳ ${esc(st.am.ky)}.</div>`;
+  $("amAll").disabled = $("amZip").disabled = !rows.length;
+}
+$("amBy").onchange = () => { st.am.ky = null; renderAm(); };
+$("amKy").onchange = e => { st.am.ky = e.target.value; renderAm(); };
+$("amCN").onchange = renderAm;
+$("amMap").onchange = e => { const en = e.target.dataset.en; if (!en) return; st.am.map[en] = e.target.value.trim(); store.set("amMap", JSON.stringify(st.am.map)); };
+
+// tạo file .xlsx theo đúng mẫu "Mua dịch vụ" của AMIS
+const AM_HEAD = ["Phương thức thanh toán","Nhận kèm hóa đơn","Là CP mua hàng","Ngày hạch toán (*)","Ngày chứng từ (*)","Số chứng từ (*)","Số tài khoản chi","Tên ngân hàng chi","Nhà cung cấp","Tên nhà cung cấp","Địa chỉ","Diễn giải/Lý do chi/Nội dung thanh toán","Mã dịch vụ (*)","Tên dịch vụ","Là dòng ghi chú","TK kho/TK chi phí (*)","TK công nợ/TK tiền (*)","Mã đối tượng","ĐVT","Số lượng","Đơn giá","Thành tiền","Tỷ lệ CK (%)","Tiền chiết khấu","% thuế GTGT","% thuế suất KHAC","Tiền thuế GTGT","TK thuế GTGT","Ngày hóa đơn","Số hóa đơn","Mẫu số HĐ","Ký hiệu HĐ","Nhóm HHDV mua vào","Mã NCC","Tên NCC","Mã số thuế NCC","Địa chỉ NCC"];
+function amBuildRows(xs, counter){
+  const v = id => $(id).value.trim();
+  const pad = String(v("amStart")).length > 3 ? String(v("amStart")).length : 5;
+  const out = [];
+  for (const x of xs){
+    const r = x.r; const no = v("amPrefix") + String(counter.n++).padStart(pad, "0");
+    const d = typeof r.ngay === "number" ? fmtDate(fromSerial(r.ngay)) : "";
+    const mst = String(r.mst || "").trim(); const ncc = r.ncc || ""; const addr = NCC_ADDR[mst] || "";
+    const thang = String(r.ky || "").replace(/^T/, "");
+    const dg = v("amDG").replace("{thang}", thang).replace("{gianhang}", r.gh || "").replace("{chinhanh}", x.cn).replace("{sohd}", r.so);
+    for (const l of x.lines.lines){
+      out.push(["Chưa thanh toán","Nhận kèm hóa đơn",v("amLaCP"),d,d,no,"","",mst,ncc,addr,dg,v("amMaDV"),l.name,"Không",v("amTkCP"),v("amTkNo"),mst,"",1,l.amt,l.amt,"","",v("amVat"),"",0,v("amTkThue"),d,r.so,"","",v("amNhom") === "" ? "" : +v("amNhom") || v("amNhom"),mst,ncc,mst,addr]);
+    }
+  }
+  return out;
+}
+async function amXlsx(rows){
+  const col = i => colLet(i + 1);
+  const cell = (ref, v, s) => v === "" || v == null ? `<c r="${ref}"${s?` s="${s}"`:""}/>` : typeof v === "number" ? `<c r="${ref}"${s?` s="${s}"`:""}><v>${v}</v></c>` : `<c r="${ref}"${s?` s="${s}"`:""} t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+  const lines = [
+    ["FILE MẪU CHỨNG TỪ MUA DỊCH VỤ ĐỂ NHẬP VÀO PHẦN MỀM AMIS ACCOUNTING"], ["Hướng dẫn:"], ["- Điền dữ liệu vào các cột tương ứng trên file này"],
+    ["- Các cột có dấu (*) là những cột bắt buộc"], ["- File tạo từ trang Theo dõi thuế nhà thầu"], [""] ];
+  let x = lines.map((r, i) => `<row r="${i+1}">${cell("A"+(i+1), r[0], i===0?2:0)}</row>`).join("");
+  x += `<row r="7">${cell("M7","Chi tiết hàng tiền",1)}${cell("Y7","Chi tiết Thuế",1)}</row>`;
+  x += `<row r="8" ht="32" customHeight="1">${AM_HEAD.map((h,i) => cell(col(i)+"8", h, 1)).join("")}</row>`;
+  rows.forEach((r, k) => { const rr = 9 + k; x += `<row r="${rr}">${r.map((v,i) => cell(col(i)+rr, v, (i===20||i===21||i===26) ? 3 : 0)).join("")}</row>`; });
+  const widths = AM_HEAD.map((h,i) => i===9||i===11||i===13||i===34 ? 34 : i===10||i===36 ? 40 : 15);
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="8" topLeftCell="A9" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${x}</sheetData><mergeCells count="2"><mergeCell ref="M7:X7"/><mergeCell ref="Y7:AK7"/></mergeCells></worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF1F4E79"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`;
+  const z = new JSZip();
+  z.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+  z.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  z.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Mua dich vu" sheetId="1" r:id="rId1"/></sheets></workbook>`);
+  z.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  z.file("xl/worksheets/sheet1.xml", sheet); z.file("xl/styles.xml", styles);
+  return z.generateAsync({type: typeof window === "undefined" ? "nodebuffer" : "blob", mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function amDownload(blob, name){
+  const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const amName = cn => `AMIS_Mua dich vu_${String(st.am.ky).replace("/", ".")}_${cn}.xlsx`.replace(/[\\/:*?"<>|]/g, "-");
+async function amExport(groupsWanted, zip){
+  const rows = amRows(); rows.forEach(x => x.lines = amLinesFor(x.r));
+  const counter = { n: parseInt($("amStart").value, 10) || 1 };
+  const groups = {}; rows.forEach(x => (groups[x.cn] ??= []).push(x));
+  const keys = groupsWanted || ["TAT CA"];
+  const made = [];
+  if (!groupsWanted){ const blob = await amXlsx(amBuildRows(rows, counter)); amDownload(blob, amName("TAT CA")); made.push(`${amName("TAT CA")}: ${rows.length} hóa đơn`); }
+  else if (zip){
+    const z = new JSZip();
+    for (const cn of keys){ z.file(amName(cn), await amXlsx(amBuildRows(groups[cn], counter))); made.push(`${amName(cn)}: ${groups[cn].length} hóa đơn`); }
+    amDownload(await z.generateAsync({type:"blob"}), `AMIS_Mua dich vu_${String(st.am.ky).replace("/", ".")}_tung chi nhanh.zip`);
+  } else for (const cn of keys){ amDownload(await amXlsx(amBuildRows(groups[cn], counter)), amName(cn)); made.push(`${amName(cn)}: ${groups[cn].length} hóa đơn`); }
+  const pfx = $("amPrefix").value.trim();
+  showAlert("ok", `Đã xuất mẫu nhập AMIS – kỳ ${st.am.ky}`, [...made, `Số chứng từ: ${pfx}${String(parseInt($("amStart").value,10)||1).padStart(5,"0")} → ${pfx}${String(counter.n-1).padStart(5,"0")}`, "Lần tải sau sẽ bắt đầu từ số " + counter.n + " (sửa được trong Thiết lập mẫu AMIS)."]);
+  $("amStart").value = counter.n; store.set("amStart", String(counter.n));
+}
+$("amAll").onclick = () => amExport(null);
+$("amZip").onclick = () => { const g = [...new Set(amRows().map(x => x.cn))]; amExport(g, true); };
+$("amCnList").onclick = e => { const cn = e.target.dataset.amcn; if (cn != null) amExport([cn], false); };
+renderAm();
 
 </script>
 </body>
