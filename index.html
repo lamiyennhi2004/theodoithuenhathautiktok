@@ -860,11 +860,11 @@ async function buildOutput(wb, plan){
       let rt = m[0]; const rec = recMap.get(r);
       if (C.tt){ rt = setCell(rt, C.tt + r, on ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI"); if (rec) rec.tt = on ? "ĐÃ KÊ KHAI" : "CHƯA KÊ KHAI"; }
       if (C.kykk){ rt = setCell(rt, C.kykk + r, on ? dec.ky : ""); if (rec) rec.kykk = on ? dec.ky : ""; }
-      if (C.ngaykk){ rt = setCell(rt, C.ngaykk + r, on ? ser : ""); if (rec) rec.ngaykk = on ? ser : ""; }
+      if (C.ngaykk && (dec.ngay || !on)){ rt = setCell(rt, C.ngaykk + r, on ? ser : ""); if (rec) rec.ngaykk = on ? ser : ""; }
       sx = sx.replace(m[0], rt);
     };
     dec.set.forEach(r => apply(r, true)); dec.unset.forEach(r => apply(r, false));
-    log.push(`Kỳ kê khai ${dec.ky}: đánh dấu ${dec.set.length} chứng từ đã kê khai` + (dec.unset.length ? `, bỏ ${dec.unset.length}` : ""));
+    if (dec.set.length || dec.unset.length) log.push(`Kỳ kê khai ${dec.ky}: đánh dấu ${dec.set.length} chứng từ đã kê khai` + (dec.unset.length ? `, bỏ ${dec.unset.length}` : ""));
   }
   // 2) Thêm dòng mới vào cuối bảng
   let end = end0;
@@ -1368,6 +1368,7 @@ async function scanAll(auto){
     }
     evaluate();
     if (auto || st.auto.on) await autoCommit();
+    await syncKySheets();
     renderAll();
     const c = k => allFiles().filter(f => f.status === k).length;
     msg(`Quét lúc ${nowStr()}: ${allFiles().length} PDF · ${c("same")} đã có · <b>${c("new")} mới</b> · ${c("setup")} cần thiết lập · ${c("diff")} lệch số tiền`);
@@ -1843,6 +1844,34 @@ $("kkSave").onclick = async () => {
   } catch(e){ showAlert(e.locked ? "warn" : "err", e.locked ? `“${b.name}” đang mở trong Excel` : "Chưa chốt được kỳ", [e.locked ? "Đóng file trong Excel rồi bấm Chốt lại." : e.message]); }
 };
 renderKk();
+
+
+// ---------- Tự tạo / cập nhật sheet in theo cột "KỲ KÊ KHAI" bạn gõ trong Excel ----------
+async function syncKySheets(){
+  for (const b of loaded().filter(b => b.wb.data.kind === "tiktok" && b.wb.data.cols.kykk && b.handle)){
+    const kys = [...new Set(b.wb.rows.map(r => String(r.kykk || "").trim()).filter(k => /^T\d{2}\/\d{4}$/.test(k)))];
+    const known = Object.keys(b.wb.kyIndex || {});
+    for (const ky of [...new Set([...kys, ...known])]){
+      const want = new Set(b.wb.rows.filter(r => String(r.kykk||"").trim() === ky).map(r => normInvNo(r.so)));
+      const have = b.wb.kyIndex?.[ky];
+      if (!want.size && !have) continue;
+      const same = have && have.size === want.size && [...want].every(x => have.has(x));
+      if (same) continue;
+      if (!want.size) continue; // không tự xóa sheet kỳ cũ
+      const set = b.wb.rows.filter(r => String(r.kykk||"").trim() === ky && r.tt !== "ĐÃ KÊ KHAI").map(r => r.r);
+      try {
+        const log = await writeBook(b, [], false, { ky, ngay:null, set, unset:[] });
+        const added = have ? [...want].filter(x => !have.has(x)) : [...want];
+        const removed = have ? [...have].filter(x => !want.has(x)) : [];
+        showAlert("ok", `${have ? "Cập nhật" : "Tạo"} sheet “${kySheetName(ky)}” theo cột Kỳ kê khai trong Excel`,
+          [b.name, ...log, ...(added.length ? [`Thêm: ${added.join(", ")}`] : []), ...(removed.length ? [`Bỏ ra: ${removed.join(", ")}`] : [])]);
+      } catch(e){
+        const k = b.id + ky + "lock";
+        if (st._kyWarn !== k){ st._kyWarn = k; showAlert("warn", `Chưa cập nhật được sheet “${kySheetName(ky)}”`, [e.locked ? `“${b.name}” đang mở trong Excel – lưu & đóng file, trang sẽ tự làm ở lần quét sau.` : e.message]); }
+      }
+    }
+  }
+}
 
 </script>
 </body>
