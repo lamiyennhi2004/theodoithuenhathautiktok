@@ -1,33 +1,20 @@
-# Theo dõi thuế nhà thầu TikTok
+# Theo dõi thuế nhà thầu (TikTok, Meta)
 
-Công cụ chạy trên trình duyệt để:
+Trang web chạy trên Chrome/Edge, theo dõi thư mục hóa đơn PDF và tự cập nhật các file Excel theo dõi thuế nhà thầu.
 
-- Kết nối **nhiều file Excel theo dõi** và **nhiều thư mục chứa PDF hóa đơn** (TikTok Pte. Ltd., Tokgistic Pte. Ltd.).
-- Chọn PDF cần tra → đọc số hóa đơn, ngày, nhà cung cấp, MST, tiền chưa thuế, từng dòng phí.
-- So với bảng `Table1` (sheet DATA) của các file theo dõi:
-  - **Chưa có** → thêm dòng mới vào cuối bảng của file được chọn, giữ nguyên định dạng và công thức.
-  - **Đã có – khớp** → bỏ qua.
-  - **Lệch số tiền** → đưa vào **Bảng kê điều chỉnh**.
-- Tạo/cập nhật sheet **BK ĐIỀU CHỈNH** (chênh lệch, thuế GTGT, thuế TNDN, tổng cộng, chữ ký).
-- **Lưu thẳng vào file Excel gốc** (Chrome/Edge) hoặc tải bản sao.
+- Kết nối **thư mục gốc** (chứa các thư mục hóa đơn và các file Excel theo dõi). Trang tự nhận các file Excel có bảng theo dõi.
+- Đọc hóa đơn TikTok Pte. Ltd. / Tokgistic Pte. Ltd. (kể cả chứng từ điều chỉnh) và biên lai Meta.
+- **Tự học** thư mục con nào ghi vào file Excel, chi nhánh, gian hàng nào từ các hóa đơn đã có; sửa được ở tab *Thiết lập thư mục*.
+- **Tự động quét** định kỳ (1/5/15/30 phút): hóa đơn mới được ghi thẳng vào Excel, giữ nguyên định dạng, công thức, sheet THUẾ.
+- **Cảnh báo** ngay trên trang (kèm tiếng chuông, thông báo hệ thống, số trên tiêu đề tab) khi: đã thêm hóa đơn mới, file Excel đang mở nên chưa ghi được, hóa đơn chưa biết ghi vào đâu, hóa đơn lệch số tiền.
+- Bảng kê điều chỉnh cho hóa đơn lệch số tiền.
 
-Mọi xử lý diễn ra trên máy người dùng; file Excel/PDF **không** được tải lên đâu cả.
+Mọi xử lý diễn ra trên máy người dùng; file Excel/PDF không được gửi đi đâu.
 
-## Sử dụng
+## Lưu ý
 
-Mở trang (GitHub Pages) bằng **Chrome hoặc Edge** trên máy tính.
+- Trang phải đang mở thì mới tự quét được. Mỗi lần mở lại trang, bấm *Cho phép* một lần (hoặc chọn “Cho phép mỗi lần truy cập” trong Chrome).
+- Hóa đơn Meta đã thu VAT 10% và các bảng tổng hợp tháng của Meta được bỏ qua (sheet Meta chỉ theo dõi phí chưa tính VAT).
+- Khi file Excel đang mở, trang chờ đến lần quét sau mới ghi.
 
-1. Cột trái → **📗 File theo dõi → + Thêm**: chọn một hoặc nhiều file `.xlsx`.
-2. **📁 Thư mục PDF → + Thêm**: chọn thư mục hóa đơn (quét cả thư mục con). Có thể thêm nhiều thư mục và chọn mỗi thư mục *“Ghi vào”* file theo dõi nào.
-3. Lọc *Chưa có / Đã có / Tất cả*, tick file → **Tra dữ liệu**.
-4. Kiểm tra tab **Kết quả tra** và **Bảng kê điều chỉnh** → **Lưu vào file Excel** (đóng file trong Excel trước) hoặc **Tải bản sao**.
-
-Lần sau mở lại trang, các file/thư mục đã dùng hiện biểu tượng 🔒 – bấm vào để cấp quyền lại.
-
-## Cấu trúc
-
-Toàn bộ nằm trong một file `index.html` (giao diện, kiểu dáng, xử lý). Thư viện dùng qua CDN: [pdf.js](https://mozilla.github.io/pdf.js/), [JSZip](https://stuk.github.io/jszip/).
-
-## Yêu cầu file theo dõi
-
-File `.xlsx` có một Excel Table với cột `Số hóa đơn / chứng từ`, các cột khác nhận theo tên tiêu đề: Chi nhánh, Tên gian hàng, Ngày, Kỳ thuế, Nhà cung cấp, MST, Loại chứng từ, Tiền chưa thuế, Tiền thuế, Tổng thanh toán, Tình trạng kê khai, Kỳ kê khai, Ngày kê khai, Ghi chú.
+Toàn bộ nằm trong một file `index.html`. Thư viện dùng qua CDN: pdf.js, JSZip.
