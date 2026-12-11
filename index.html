@@ -2250,27 +2250,43 @@ function amGoc(r){
 function amManualRows(){
   return amRows(true).map(x => { const l = amLinesFor(x.r); const g = amGoc(x.r); return { ...x, lines:l, goc:g }; });
 }
+function amDoneGet(){ try { return JSON.parse(localStorage.getItem("amCnDone") || "{}"); } catch(e){ return {}; } }
+function amDoneSet(o){ try { localStorage.setItem("amCnDone", JSON.stringify(o)); } catch(e){} }
 function renderAmManual(){
   if (!st.am.ky){ $("amCnManual").innerHTML = ""; return; }
   const xs = amManualRows();
   const inFile = $("amCN").checked;
   if (!xs.length){ $("amCnManual").innerHTML = `<div class="empty" style="padding:14px">✓ Không có chứng từ điều chỉnh giảm ${st.am.ky === "*" ? "" : "ở kỳ " + esc(st.am.ky)}.</div>`; return; }
   const tot = xs.reduce((a,x) => a + (x.r.tien||0), 0);
-  $("amCnManual").innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)">
-      <div style="flex:1"><b>📝 Chứng từ điều chỉnh giảm cần nhập tay (${xs.length})</b><div class="s">${inFile ? "Đang được đưa vào file AMIS dưới dạng số âm (ô “Gồm chứng từ điều chỉnh giảm” đang bật)." : "Không có trong file AMIS – nhập trên AMIS bằng chứng từ giảm giá / trả lại hàng mua, gắn với hóa đơn gốc."} Tổng: <b class="neg">${fmtN(tot)}</b></div></div>
+  const done = amDoneGet(); const key = x => normInvNo(x.r.so);
+  const nDone = xs.filter(x => done[key(x)]).length;
+  const hide = !!st.am.hideDone;
+  const show = hide ? xs.filter(x => !done[key(x)]) : xs;
+  const totLeft = xs.filter(x => !done[key(x)]).reduce((a,x) => a + (x.r.tien||0), 0);
+  $("amCnManual").innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+      <div style="flex:1;min-width:320px"><b>📝 Chứng từ điều chỉnh giảm cần nhập tay (${xs.length})</b>
+      <span class="pill" style="margin-left:6px;background:${nDone===xs.length?"#E6F7EE":"#FFF1F3"};color:${nDone===xs.length?"#0A7A3D":"#C2133A"};padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600">✓ Đã nhập ${nDone}/${xs.length}${nDone<xs.length?` · còn ${xs.length-nDone} chưa nhập (${fmtN(totLeft)})`:""}</span><div class="s">${inFile ? "Đang được đưa vào file AMIS dưới dạng số âm (ô “Gồm chứng từ điều chỉnh giảm” đang bật)." : "Không có trong file AMIS – nhập trên AMIS bằng chứng từ giảm giá / trả lại hàng mua, gắn với hóa đơn gốc."} Tổng: <b class="neg">${fmtN(tot)}</b></div></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap"><input type="checkbox" id="amHideDone" ${hide?"checked":""}> Ẩn chứng từ đã nhập</label>
       <button id="amManDl">⬇ Tải danh sách (.xlsx)</button></div>
-    <table style="min-width:1150px"><thead><tr><th>Chi nhánh</th><th>Gian hàng</th><th>Số chứng từ điều chỉnh</th><th>Ngày</th><th>Kỳ</th><th>Nhà cung cấp</th><th>HĐ gốc</th><th class="r">Số tiền</th><th>Chi tiết phí</th></tr></thead><tbody>` +
-    xs.map(x => `<tr><td><b>${esc(x.cn)}</b></td><td>${esc(x.r.gh||"")}</td><td style="white-space:nowrap"><b>${esc(x.r.so)}</b></td>
+    <table style="min-width:1200px"><thead><tr><th style="width:70px;text-align:center"><label title="Tick tất cả đang hiện" style="cursor:pointer"><input type="checkbox" id="amDoneAll" ${show.length && show.every(x=>done[key(x)])?"checked":""}> Đã nhập</label></th><th>Chi nhánh</th><th>Gian hàng</th><th>Số chứng từ điều chỉnh</th><th>Ngày</th><th>Kỳ</th><th>Nhà cung cấp</th><th>HĐ gốc</th><th class="r">Số tiền</th><th>Chi tiết phí</th></tr></thead><tbody>` +
+    (show.length ? "" : `<tr><td colspan="10" class="empty" style="padding:14px">🎉 Đã nhập hết tất cả chứng từ điều chỉnh.</td></tr>`) +
+    show.map(x => { const d = done[key(x)]; return `<tr${d?' style="opacity:.55;background:#F3FBF6"':""}><td style="text-align:center"><input type="checkbox" class="amDone" data-k="${esc(key(x))}" ${d?"checked":""} style="width:18px;height:18px;cursor:pointer;accent-color:#16A34A">${d?`<div class="s" style="font-size:10px">${esc(d)}</div>`:""}</td><td><b>${esc(x.cn)}</b></td><td>${esc(x.r.gh||"")}</td><td style="white-space:nowrap"><b>${esc(x.r.so)}</b></td>
       <td>${typeof x.r.ngay === "number" ? fmtDate(fromSerial(x.r.ngay)) : ""}</td><td>${esc(x.kyx)}</td>
       <td style="white-space:nowrap">${esc(x.r.ncc||"")}<div class="s">${esc(String(x.r.mst||""))}</div></td>
       <td style="white-space:nowrap">${esc(x.goc.so || "—")}${x.goc.ngay ? `<div class="s">${esc(x.goc.ngay)}</div>` : ""}</td>
       <td class="r neg" style="white-space:nowrap"><b>${fmtN(x.r.tien)}</b></td>
-      <td class="s" style="white-space:nowrap">${x.lines.lines.map(l => `${esc(l.name)}: <b>${fmtN(l.amt)}</b>`).join("<br>")}</td></tr>`).join("") +
-    `</tbody><tfoot><tr><td colspan="7">Tổng cộng</td><td class="r neg">${fmtN(tot)}</td><td></td></tr></tfoot></table>`;
+      <td class="s" style="white-space:nowrap">${x.lines.lines.map(l => `${esc(l.name)}: <b>${fmtN(l.amt)}</b>`).join("<br>")}</td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td colspan="8">Tổng cộng</td><td class="r neg">${fmtN(tot)}</td><td></td></tr></tfoot></table>`;
+  const today = () => { const t = new Date(); return String(t.getDate()).padStart(2,"0") + "/" + String(t.getMonth()+1).padStart(2,"0") + "/" + t.getFullYear(); };
+  $("amCnManual").querySelectorAll(".amDone").forEach(cb => cb.onchange = () => {
+    const o = amDoneGet(); if (cb.checked) o[cb.dataset.k] = today(); else delete o[cb.dataset.k]; amDoneSet(o); renderAmManual();
+  });
+  $("amDoneAll").onchange = e => { const o = amDoneGet(); for (const x of show) { if (e.target.checked) o[key(x)] = o[key(x)] || today(); else delete o[key(x)]; } amDoneSet(o); renderAmManual(); };
+  $("amHideDone").onchange = e => { st.am.hideDone = e.target.checked; renderAmManual(); };
   $("amManDl").onclick = async () => {
-    const head = ["STT","Chi nhánh","Gian hàng","Số chứng từ điều chỉnh","Ngày","Kỳ","Nhà cung cấp","MST","Số HĐ gốc","Ngày HĐ gốc","Tên dịch vụ","Số tiền","Ghi chú"];
+    const head = ["STT","Chi nhánh","Gian hàng","Số chứng từ điều chỉnh","Ngày","Kỳ","Nhà cung cấp","MST","Số HĐ gốc","Ngày HĐ gốc","Tên dịch vụ","Số tiền","Đã nhập AMIS","Ghi chú"];
     const rows = []; let i = 0;
-    for (const x of xs) { i++; for (const l of x.lines.lines) rows.push([i, x.cn, x.r.gh||"", x.r.so, typeof x.r.ngay === "number" ? fmtDate(fromSerial(x.r.ngay)) : "", x.kyx, x.r.ncc||"", String(x.r.mst||""), x.goc.so, x.goc.ngay, l.name, l.amt, x.r.gc||""]); }
+    for (const x of xs) { i++; for (const l of x.lines.lines) rows.push([i, x.cn, x.r.gh||"", x.r.so, typeof x.r.ngay === "number" ? fmtDate(fromSerial(x.r.ngay)) : "", x.kyx, x.r.ncc||"", String(x.r.mst||""), x.goc.so, x.goc.ngay, l.name, l.amt, done[key(x)] ? "Đã nhập " + done[key(x)] : "Chưa nhập", x.r.gc||""]); }
     const blob = await simpleXlsx("Chung tu dieu chinh", `DANH SÁCH CHỨNG TỪ ĐIỀU CHỈNH GIẢM CẦN NHẬP TAY – ${st.am.ky === "*" ? "TẤT CẢ CÁC KỲ" : "KỲ " + st.am.ky}`, head, rows);
     amDownload(blob, `Chung tu dieu chinh giam_${amKyName()}.xlsx`);
   };
@@ -2281,7 +2297,7 @@ async function simpleXlsx(sheetName, title, head, rows){
   let x = `<row r="1">${cell("A1", title, 2)}</row><row r="3" ht="30" customHeight="1">${head.map((h,i) => cell(col(i)+"3", h, 1)).join("")}</row>`;
   rows.forEach((r, k) => { const rr = 4 + k; x += `<row r="${rr}">${r.map((v,i) => cell(col(i)+rr, v, typeof v === "number" && i > 0 ? 3 : 0)).join("")}</row>`; });
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${head.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${i===0?6:i===10||i===12?34:18}" customWidth="1"/>`).join("")}</cols><sheetData>${x}</sheetData></worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${head.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${i===0?6:i===10||i===head.length-1?34:18}" customWidth="1"/>`).join("")}</cols><sheetData>${x}</sheetData></worksheet>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;[Red]\-#,##0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FFC00000"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`;
   const z = new JSZip();
