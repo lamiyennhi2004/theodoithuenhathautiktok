@@ -2382,7 +2382,7 @@ function renderAmManual(){
   // bản trước ghi kèm ngày → đổi về “Đã nhập AMIS”
   const old = xs.filter(x => !(key(x) in pend) && /^đã nhập\s*\d/i.test(String(x.r.amis || "").trim()));
   if (old.length && !amFlushing){ old.forEach(x => pend[key(x)] = AMIS_DONE); amPendSet(pend); setTimeout(flushAmis, 0); }
-  const done = {}; for (const x of xs){ const k = key(x); const v = k in pend ? pend[k] : String(x.r.amis || "").trim(); if (v) done[k] = v; }
+  const done = {}; for (const x of xs){ const k = key(x); const v = k in pend ? pend[k] : String(x.r.amis || "").trim(); if (v && !/^(chưa|không|ko\b|no\b)/i.test(v)) done[k] = v; }
   const nPend = xs.filter(x => key(x) in pend && pend[key(x)] !== String(x.r.amis || "").trim()).length;
   const noCol = loaded().filter(b => !b.wb.data.cols.amis);
   const nDone = xs.filter(x => done[key(x)]).length;
