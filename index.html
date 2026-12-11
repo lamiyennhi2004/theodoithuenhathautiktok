@@ -2200,13 +2200,13 @@ function amRows(){
   for (const b of loaded().filter(b => b.wb.data.kind === "tiktok")){
     for (const r of b.wb.rows){
       const k = by === "kykk" ? String(r.kykk||"").trim() : String(r.ky||"").trim();
-      if (k !== ky || !r.so) continue;
+      if (!r.so || (ky === "*" ? !/^T\d{2}\/\d{4}$/.test(k) : k !== ky)) continue;
       const isCN = /điều chỉnh/i.test(r.loai || "") || (r.tien||0) < 0;
       if (isCN && !withCN) continue;
-      out.push({ b, r, cn: String(r.cn || b.name.split("_")[0] || "").trim(), isCN });
+      out.push({ b, r, cn: String(r.cn || b.name.split("_")[0] || "").trim(), isCN, kyx: k });
     }
   }
-  return out.sort((x,y) => x.cn.localeCompare(y.cn) || String(x.r.gh||"").localeCompare(String(y.r.gh||"")) || ((x.r.ngay||0) - (y.r.ngay||0)) || String(x.r.so).localeCompare(String(y.r.so)));
+  return out.sort((x,y) => (ky === "*" ? kyNum(x.kyx) - kyNum(y.kyx) : 0) || x.cn.localeCompare(y.cn) || String(x.r.gh||"").localeCompare(String(y.r.gh||"")) || ((x.r.ngay||0) - (y.r.ngay||0)) || String(x.r.so).localeCompare(String(y.r.so)));
 }
 function renderAm(){
   if (!st.am) return;
@@ -2214,8 +2214,9 @@ function renderAm(){
   const by = $("amBy").value;
   const kys = new Set(); books.forEach(b => b.wb.rows.forEach(r => { const k = String((by === "kykk" ? r.kykk : r.ky) || "").trim(); if (/^T\d{2}\/\d{4}$/.test(k)) kys.add(k); }));
   const list = [...kys].sort((a,b) => kyNum(b) - kyNum(a));
-  if (!st.am.ky || !kys.has(st.am.ky)) st.am.ky = list[0] || null;
-  $("amKy").innerHTML = list.map(k => `<option ${k===st.am.ky?"selected":""}>${k}</option>`).join("") || `<option value="">(chưa có)</option>`;
+  if (!st.am.ky || (st.am.ky !== "*" && !kys.has(st.am.ky))) st.am.ky = list[0] || null;
+  if (!list.length) st.am.ky = null;
+  $("amKy").innerHTML = list.length ? `<option value="*" ${st.am.ky==="*"?"selected":""}>Tất cả các kỳ</option>` + list.map(k => `<option ${k===st.am.ky?"selected":""}>${k}</option>`).join("") : `<option value="">(chưa có)</option>`;
   // bảng tên dịch vụ
   $("amMap").innerHTML = `<table><thead><tr><th>Tên phí trên hóa đơn</th><th>Tên dịch vụ đưa vào AMIS</th></tr></thead><tbody>` +
     Object.entries(st.am.map).map(([en, vi]) => `<tr><td>${esc(en)}</td><td><input type="text" data-en="${esc(en)}" value="${esc(vi)}"></td></tr>`).join("") + `</tbody></table>`;
@@ -2225,7 +2226,7 @@ function renderAm(){
   let warn = 0, nLines = 0;
   rows.forEach(x => { const l = amLinesFor(x.r); x.lines = l; if (!l.ok) warn++; nLines += l.lines.length; });
   const tot = rows.reduce((a,x) => a + (x.r.tien||0), 0);
-  $("amSum").innerHTML = `<div><span>Kỳ</span><b>${esc(st.am.ky)}</b></div><div><span>Số hóa đơn</span><b>${rows.length}</b></div><div><span>Số dòng hàng tiền</span><b>${nLines}</b></div><div><span>Tổng tiền</span><b>${fmtN(tot)}</b></div><div><span>Chi nhánh</span><b>${Object.keys(groups).length}</b></div>`;
+  $("amSum").innerHTML = `<div><span>Kỳ</span><b>${st.am.ky === "*" ? `Tất cả (${list.length} kỳ)` : esc(st.am.ky)}</b></div><div><span>Số hóa đơn</span><b>${rows.length}</b></div><div><span>Số dòng hàng tiền</span><b>${nLines}</b></div><div><span>Tổng tiền</span><b>${fmtN(tot)}</b></div><div><span>Chi nhánh</span><b>${Object.keys(groups).length}</b></div>`;
   $("amCnList").innerHTML = rows.length ? `<table><thead><tr><th>Chi nhánh</th><th class="r">Hóa đơn</th><th class="r">Tổng tiền</th><th>Gian hàng</th><th>Lưu ý</th><th></th></tr></thead><tbody>` +
     Object.entries(groups).map(([cn, xs]) => {
       const w = xs.filter(x => !x.lines.ok);
@@ -2233,7 +2234,7 @@ function renderAm(){
         <td class="s">${esc([...new Set(xs.map(x => x.r.gh))].join(", "))}</td>
         <td class="s" style="color:${w.length?"var(--amb)":"var(--ok)"}">${w.length ? `⚠ ${w.length} hóa đơn chỉ có 1 dòng tổng: ${esc(w.map(x => x.r.so + " (" + x.lines.why + ")").join("; "))}` : "✓ Đủ chi tiết phí"}</td>
         <td><button data-amcn="${esc(cn)}">⬇ Tải</button></td></tr>`;
-    }).join("") + `</tbody></table>` : `<div class="empty">Không có hóa đơn nào ở kỳ ${esc(st.am.ky)}.</div>`;
+    }).join("") + `</tbody></table>` : `<div class="empty">Không có hóa đơn nào ${st.am.ky === "*" ? "" : "ở kỳ " + esc(st.am.ky)}.</div>`;
   $("amAll").disabled = $("amZip").disabled = !rows.length;
 }
 $("amBy").onchange = () => { st.am.ky = null; renderAm(); };
@@ -2283,7 +2284,8 @@ async function amXlsx(rows){
 function amDownload(blob, name){
   const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-const amName = cn => `AMIS_Mua dich vu_${String(st.am.ky).replace("/", ".")}_${cn}.xlsx`.replace(/[\\/:*?"<>|]/g, "-");
+const amKyName = () => st.am.ky === "*" ? "TAT CA KY" : String(st.am.ky).replace("/", ".");
+const amName = cn => `AMIS_Mua dich vu_${amKyName()}_${cn}.xlsx`.replace(/[\\/:*?"<>|]/g, "-");
 async function amExport(groupsWanted, zip){
   const rows = amRows(); rows.forEach(x => x.lines = amLinesFor(x.r));
   const counter = { n: parseInt($("amStart").value, 10) || 1 };
@@ -2294,10 +2296,10 @@ async function amExport(groupsWanted, zip){
   else if (zip){
     const z = new JSZip();
     for (const cn of keys){ z.file(amName(cn), await amXlsx(amBuildRows(groups[cn], counter))); made.push(`${amName(cn)}: ${groups[cn].length} hóa đơn`); }
-    amDownload(await z.generateAsync({type:"blob"}), `AMIS_Mua dich vu_${String(st.am.ky).replace("/", ".")}_tung chi nhanh.zip`);
+    amDownload(await z.generateAsync({type:"blob"}), `AMIS_Mua dich vu_${amKyName()}_tung chi nhanh.zip`);
   } else for (const cn of keys){ amDownload(await amXlsx(amBuildRows(groups[cn], counter)), amName(cn)); made.push(`${amName(cn)}: ${groups[cn].length} hóa đơn`); }
   const pfx = $("amPrefix").value.trim();
-  showAlert("ok", `Đã xuất mẫu nhập AMIS – kỳ ${st.am.ky}`, [...made, `Số chứng từ: ${pfx}${String(parseInt($("amStart").value,10)||1).padStart(5,"0")} → ${pfx}${String(counter.n-1).padStart(5,"0")}`, "Lần tải sau sẽ bắt đầu từ số " + counter.n + " (sửa được trong Thiết lập mẫu AMIS)."]);
+  showAlert("ok", `Đã xuất mẫu nhập AMIS – ${st.am.ky === "*" ? "tất cả các kỳ" : "kỳ " + st.am.ky}`, [...made, `Số chứng từ: ${pfx}${String(parseInt($("amStart").value,10)||1).padStart(5,"0")} → ${pfx}${String(counter.n-1).padStart(5,"0")}`, "Lần tải sau sẽ bắt đầu từ số " + counter.n + " (sửa được trong Thiết lập mẫu AMIS)."]);
   $("amStart").value = counter.n; store.set("amStart", String(counter.n));
 }
 $("amAll").onclick = () => amExport(null);
