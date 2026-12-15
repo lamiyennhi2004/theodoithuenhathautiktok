@@ -472,6 +472,38 @@ main{container-type:inline-size}
 .nk-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#AEB6C4;transform:translateY(-1px)}
 .nk-dot.ok{background:var(--ok)} .nk-dot.warn{background:#D9A441} .nk-dot.err{background:var(--red)}
 .nk-ft{text-align:center;margin-top:10px}
+
+/* điện thoại */
+.mob-note{display:none;margin:18px auto 0;max-width:460px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;font-size:14px}
+.mob-note button{display:block;width:100%;margin-top:12px;padding:12px}
+body.no-fs #heroBtn{display:none}
+@media (max-width:640px){
+  .top{gap:6px;padding:8px}
+  .top .brand>div,.autobox,#fbBtn,.top .help-btn span{display:none}
+  .top .brand{flex:none}
+  .logo{width:34px;height:34px}
+  #scanNow{padding:7px 10px;font-size:13px}
+  .top button{padding:7px 8px}
+  .themes .theme-pop{position:fixed;left:8px;right:8px;width:auto;top:56px}
+  .greet{flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .g-date{border-right:none;padding-right:0}
+  .g-cheer,.g-dl{display:none!important}
+  .g-vc{display:inline-block!important;margin-left:auto}
+  .foot{display:none}
+  .help-fab{bottom:18px}
+  .hero{margin:20px auto}.hero h2{font-size:22px}.hero-logo{width:120px;height:120px}
+  .modal{padding:0;place-items:stretch}
+  .modal-card,.modal-card.wide{width:100%;max-height:100vh;height:100%;border-radius:0;padding:14px}
+  .vc-top{flex-wrap:wrap}
+  .vc-today-hd{flex-direction:column;align-items:stretch}
+  .vc-list{max-height:none}
+  .vc-opts{grid-template-columns:1fr}
+  .vc-card{height:210px}.vc-w{font-size:28px}
+  .vc-nav{flex-wrap:wrap}
+  .fb-grid{grid-template-columns:1fr}.fb-grid [style*="grid-column"]{grid-column:auto!important}
+}
+@container (max-width:720px){.g-vc{display:none}}
+@media (max-width:640px){main .greet .g-vc{display:inline-block!important}}
 </style>
 </head>
 <body>
@@ -557,6 +589,7 @@ main{container-type:inline-size}
           <div class="stepc"><div class="n">3</div><b>Bật tự động</b><div class="s">Thả PDF mới vào thư mục, trang tự ghi và báo cho bạn.</div></div>
         </div>
         <button class="pri" id="heroBtn">Kết nối thư mục</button>
+        <div class="mob-note" id="mobNote"><b>Bạn đang mở trên điện thoại.</b> Phần hóa đơn và file Excel cần Chrome hoặc Edge trên máy tính; trên điện thoại bạn vẫn học từ vựng được.<button class="pri" id="mobVc">Học từ vựng tiếng Anh</button></div>
         <div class="s" style="margin-top:14px">Chưa có file theo dõi? Tải file mẫu trống, dùng được cho mọi công ty:
           <button class="link" data-tpl="tiktok">Mẫu TikTok</button> · <button class="link fbl" data-tpl="meta">Mẫu Meta</button>
           <br>Bỏ file mẫu vào thư mục gốc, đổi tên theo chi nhánh (VD: NVU_THEO DÕI…xlsx) rồi kết nối.</div>
@@ -748,7 +781,7 @@ main{container-type:inline-size}
       <div id="vcBody"></div>
     </div>
   </div>
-  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 14:44</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
+  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 14:53</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
 </div>
 
 <div id="toasts"></div>
@@ -3582,7 +3615,7 @@ $("fbSend").onclick = async () => {
   try {
     const res = await fetch("https://formsubmit.co/ajax/" + FB_TO, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
       body: JSON.stringify({ _subject:`Veritax – ${$("fbType").value}`, "Loại": $("fbType").value, "Tên": $("fbName").value.trim() || "(không ghi)",
-        "Liên hệ": $("fbContact").value.trim() || "(không ghi)", "Nội dung": msg, "Phiên bản": "15/12/2026 14:44", "Trình duyệt": navigator.userAgent, _template:"table", _captcha:"false" }) });
+        "Liên hệ": $("fbContact").value.trim() || "(không ghi)", "Nội dung": msg, "Phiên bản": "15/12/2026 14:53", "Trình duyệt": navigator.userAgent, _template:"table", _captcha:"false" }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || String(j.success) === "false") throw new Error(j.message || ("HTTP " + res.status));
     $("fbMsg").value = ""; $("fbStatus").textContent = "Đã gửi. Cảm ơn bạn!"; bt.textContent = "Đã gửi";
@@ -3832,6 +3865,9 @@ function bindVcItem(box, d){
   const sv = box.querySelector(".vc-save");
   if (sv) sv.onclick = () => { const item = [d.w, d.ipa, d.pos, d.vi, d.ex, ""]; const c = vcCustom(); if (!c.some(v => v[0] === d.w)){ c.push(item); try { localStorage.setItem("vcCustom", JSON.stringify(c)); } catch(e){} VOCAB.push(item); } sv.outerHTML = `<span class="s">Đã lưu</span>`; };
 }
+
+// Điện thoại / trình duyệt không kết nối thư mục được: mở thẳng góc từ vựng
+(function(){ const mob = !FS_OK || matchMedia("(max-width: 640px)").matches; document.body.classList.toggle("no-fs", !FS_OK); if ($("mobVc")) $("mobVc").onclick = () => openVc("today"); if (!FS_OK && $("mobNote")) $("mobNote").style.display = "block"; })();
 
 </script>
 </body>
