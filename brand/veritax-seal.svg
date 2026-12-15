@@ -4,8 +4,8 @@
     <circle cx="60" cy="60" r="57" fill="#fff"/>
     <circle cx="60" cy="60" r="54.5" fill="none" stroke="#B8172E" stroke-width="4.5"/>
     <circle cx="60" cy="60" r="32" fill="none" stroke="#B8172E" stroke-width="1.5"/>
-    <text font-family="'Be Vietnam Pro','Inter',Arial,sans-serif" font-size="10.6" font-weight="700" letter-spacing="1.6" fill="#B8172E">
-      <textPath href="#vtArc" xlink:href="#vtArc">VERITAX • THUẾ NHÀ THẦU • TIKTOK • META •</textPath>
+    <text font-family="'Be Vietnam Pro','Inter',Arial,sans-serif" font-size="9.6" font-weight="700" fill="#B8172E">
+      <textPath href="#vtArc" xlink:href="#vtArc" textLength="262" lengthAdjust="spacing">VERITAX • THUẾ NHÀ THẦU • TIKTOK &amp; META •</textPath>
     </text>
     <path d="M41.5 55.5 L55 75 L79 40.5" fill="none" stroke="#B8172E" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"/>
   </g>
