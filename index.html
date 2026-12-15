@@ -281,17 +281,17 @@ html[data-theme="tiktok"]{--navy:#000;--navy-2:#151515;--navy-3:#2A2A2A;--seal:#
 html[data-theme="tiktok"] .top{box-shadow:inset 0 -2px 0 #25F4EE}
 html[data-theme="meta"]{--navy:#0A1F44;--navy-2:#112E66;--navy-3:#1C3F85;--seal:#0866FF;--seal-d:#0552D1;--pri:#0866FF;--pri-d:#0552D1;--pri-50:#EAF2FF;--pri-100:#C9DDFF;--bg:#F2F5FA}
 html[data-theme="ngoc"]{--navy:#0B2B26;--navy-2:#123A33;--navy-3:#1E4E45;--seal:#0E7A63;--seal-d:#0A5E4C;--pri:#0E7A63;--pri-d:#0A5E4C;--pri-50:#E6F4F0;--pri-100:#C3E5DB;--bg:#F2F6F5}
-html[data-theme="dark"]{color-scheme:dark;--navy:#0A101D;--navy-2:#141C2E;--navy-3:#222D45;--seal:#E04A5F;--seal-d:#C93A4F;--pri:#E04A5F;--pri-d:#C93A4F;--pri-50:#3A1C24;--pri-100:#5A2733;
+html[data-theme="dark"],html[data-theme="dem"],html[data-theme="dendo"]{color-scheme:dark;--navy:#0A101D;--navy-2:#141C2E;--navy-3:#222D45;--seal:#E04A5F;--seal-d:#C93A4F;--pri:#E04A5F;--pri-d:#C93A4F;--pri-50:#3A1C24;--pri-100:#5A2733;
   --ink:#E7EBF3;--mut:#9AA6BA;--line:#263149;--bg:#0E1422;--card:#151D2F;--th:#1A2338;--th-ink:#B7C1D3;--row-line:#1F293F;--hover:#1A2337;--seg-bg:#1E283E;--btn-line:#2E3A55;--btn-line-h:#46557A;--grid:#222C42;--plan-bg:#4A3A1C;
   --ok:#3CC79A;--ok-50:#12352B;--red:#FF6B6B;--red-50:#3A1D22;--amb:#F2B24C;--amb-50:#382B12;--blue:#7AA7FF;--blue-50:#18264A;--seal-paper:#F4F1EC}
-html[data-theme="dark"] button{background:var(--card);color:var(--ink)}
-html[data-theme="dark"] button.pri{background:var(--pri);color:#fff}
-html[data-theme="dark"] input[type=text],html[data-theme="dark"] select{background:#10182A;color:var(--ink)}
-html[data-theme="dark"] [style*="background:#FFF8E6"],html[data-theme="dark"] [style*="background:#FFF1E0"]{background:var(--amb-50)!important;color:var(--amb)!important}
-html[data-theme="dark"] [style*="background:#F3FBF6"],html[data-theme="dark"] [style*="background:#E6F7EE"]{background:var(--ok-50)!important}
-html[data-theme="dark"] [style*="background:#FFF1F3"]{background:var(--red-50)!important;color:var(--red)!important}
-html[data-theme="dark"] [style*="background:#EEF2FF"]{background:var(--blue-50)!important;color:var(--blue)!important}
-html[data-theme="dark"] .b-tt{background:#000;border:1px solid #333}
+html[data-theme="dark"] button,html[data-theme="dem"] button,html[data-theme="dendo"] button{background:var(--card);color:var(--ink)}
+html[data-theme="dark"] button.pri,html[data-theme="dem"] button.pri,html[data-theme="dendo"] button.pri{background:var(--pri);color:#fff}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dem"] select,html[data-theme="dendo"] select,html[data-theme="dem"] input[type=text],html[data-theme="dendo"] input[type=text]{background:#10182A;color:var(--ink)}
+html[data-theme="dark"] [style*="background:#FFF8E6"],html[data-theme="dark"] [style*="background:#FFF1E0"],html[data-theme="dem"] [style*="background:#FFF1E0"],html[data-theme="dendo"] [style*="background:#FFF1E0"],html[data-theme="dem"] [style*="background:#FFF8E6"],html[data-theme="dendo"] [style*="background:#FFF8E6"]{background:var(--amb-50)!important;color:var(--amb)!important}
+html[data-theme="dark"] [style*="background:#F3FBF6"],html[data-theme="dark"] [style*="background:#E6F7EE"],html[data-theme="dem"] [style*="background:#E6F7EE"],html[data-theme="dendo"] [style*="background:#E6F7EE"],html[data-theme="dem"] [style*="background:#F3FBF6"],html[data-theme="dendo"] [style*="background:#F3FBF6"]{background:var(--ok-50)!important}
+html[data-theme="dark"] [style*="background:#FFF1F3"],html[data-theme="dem"] [style*="background:#FFF1F3"],html[data-theme="dendo"] [style*="background:#FFF1F3"]{background:var(--red-50)!important;color:var(--red)!important}
+html[data-theme="dark"] [style*="background:#EEF2FF"],html[data-theme="dem"] [style*="background:#EEF2FF"],html[data-theme="dendo"] [style*="background:#EEF2FF"]{background:var(--blue-50)!important;color:var(--blue)!important}
+html[data-theme="dark"] .b-tt,html[data-theme="dem"] .b-tt,html[data-theme="dendo"] .b-tt{background:#000;border:1px solid #333}
 .themes{position:relative}
 .theme-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:80;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px;width:240px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
 .theme-pop .th-t{font-size:12px;color:var(--mut);padding:4px 8px 6px}
@@ -320,10 +320,25 @@ html[data-theme="dark"] .b-tt{background:#000;border:1px solid #333}
 @media (prefers-reduced-motion:no-preference){.help-dr:not(.hidden){animation:slidein .22s ease-out}@keyframes slidein{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}}
 @media (max-width:640px){.help-dr{grid-template-columns:1fr}.help-nav{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}}
 
-html[data-theme="dark"] .segbox button,html[data-theme="dark"] .seg button,html[data-theme="dark"] .tab,html[data-theme="dark"] .help-nav button,html[data-theme="dark"] button.link,html[data-theme="dark"] button.x{background:transparent;border-color:transparent}
-html[data-theme="dark"] .segbox button.on,html[data-theme="dark"] .seg button.on{background:var(--navy-3);color:#fff}
-html[data-theme="dark"] .top button{background:var(--navy-2);color:#fff}
-html[data-theme="dark"] .top button.pri{background:var(--pri)}
+html[data-theme="dark"] .segbox button,html[data-theme="dark"] .seg button,html[data-theme="dark"] .tab,html[data-theme="dark"] .help-nav button,html[data-theme="dark"] button.link,html[data-theme="dark"] button.x,html[data-theme="dem"] button.x,html[data-theme="dendo"] button.x,html[data-theme="dem"] .segbox button,html[data-theme="dem"] .seg button,html[data-theme="dem"] .tab,html[data-theme="dem"] .help-nav button,html[data-theme="dem"] button.link,html[data-theme="dendo"] .segbox button,html[data-theme="dendo"] .seg button,html[data-theme="dendo"] .tab,html[data-theme="dendo"] .help-nav button,html[data-theme="dendo"] button.link{background:transparent;border-color:transparent}
+html[data-theme="dark"] .segbox button.on,html[data-theme="dark"] .seg button.on,html[data-theme="dem"] .seg button.on,html[data-theme="dendo"] .seg button.on,html[data-theme="dem"] .segbox button.on,html[data-theme="dendo"] .segbox button.on{background:var(--navy-3);color:#fff}
+html[data-theme="dark"] .top button,html[data-theme="dem"] .top button,html[data-theme="dendo"] .top button{background:var(--navy-2);color:#fff}
+html[data-theme="dark"] .top button.pri,html[data-theme="dem"] .top button.pri,html[data-theme="dendo"] .top button.pri{background:var(--pri)}
+
+/* thêm chủ đề */
+html[data-theme="sakura"]{--navy:#3B1A2B;--navy-2:#4E2539;--navy-3:#653049;--seal:#D6457A;--seal-d:#B8325F;--pri:#D6457A;--pri-d:#B8325F;--pri-50:#FCEEF4;--pri-100:#F7D0DF;--bg:#FBF5F8}
+html[data-theme="cam"]{--navy:#3A1F0B;--navy-2:#4D2A10;--navy-3:#663917;--seal:#E0661B;--seal-d:#C25412;--pri:#E0661B;--pri-d:#C25412;--pri-50:#FDF0E6;--pri-100:#F8D6BD;--bg:#FAF6F2}
+html[data-theme="tim"]{--navy:#22183F;--navy-2:#2F2254;--navy-3:#3E2E6C;--seal:#7A4CD9;--seal-d:#6338BF;--pri:#7A4CD9;--pri-d:#6338BF;--pri-50:#F2EDFC;--pri-100:#DCCFF6;--bg:#F6F4FB}
+html[data-theme="bien"]{--navy:#08283A;--navy-2:#0E384F;--navy-3:#164B67;--seal:#0E8FB8;--seal-d:#0B7598;--pri:#0E8FB8;--pri-d:#0B7598;--pri-50:#E6F5FA;--pri-100:#BFE4F1;--bg:#F2F7FA}
+html[data-theme="rung"]{--navy:#16261A;--navy-2:#203626;--navy-3:#2C4834;--seal:#3F8A4A;--seal-d:#32713C;--pri:#3F8A4A;--pri-d:#32713C;--pri-50:#ECF5EE;--pri-100:#CBE4D0;--bg:#F4F7F4}
+html[data-theme="caphe"]{--navy:#2A1E17;--navy-2:#3A2A20;--navy-3:#4C382B;--seal:#9A5B34;--seal-d:#7E4927;--pri:#9A5B34;--pri-d:#7E4927;--pri-50:#F6EEE8;--pri-100:#E8D3C3;--bg:#F8F5F2}
+html[data-theme="graphite"]{--navy:#1C1F24;--navy-2:#272B32;--navy-3:#363B44;--seal:#3F4652;--seal-d:#2E343D;--pri:#3F4652;--pri-d:#2E343D;--pri-50:#EEF0F3;--pri-100:#D3D7DE;--bg:#F4F5F7}
+html[data-theme="tet"]{--navy:#5A0E14;--navy-2:#6E151C;--navy-3:#871D26;--seal:#C8102E;--seal-d:#A50D25;--pri:#C8102E;--pri-d:#A50D25;--pri-50:#FCECEE;--pri-100:#F6C9CF;--bg:#FBF6EF}
+html[data-theme="tet"] .g-hi{color:#C8102E} html[data-theme="tet"] .top{box-shadow:inset 0 -2px 0 #F2C14E}
+html[data-theme="dem"]{--navy:#06131F;--navy-2:#0D2033;--navy-3:#173049;--seal:#3BA7E0;--seal-d:#2B8EC4;--pri:#3BA7E0;--pri-d:#2B8EC4;--pri-50:#12293D;--bg:#0B1724;--card:#112133;--th:#14283D;--row-line:#18304A;--hover:#15293F;--seg-bg:#173049;--line:#1E3650}
+html[data-theme="dendo"]{--navy:#0E0A0B;--navy-2:#1A1214;--navy-3:#2A1C1F;--seal:#FF5A6E;--seal-d:#E64459;--pri:#FF5A6E;--pri-d:#E64459;--pri-50:#3A1A1F;--bg:#121012;--card:#1B1719;--th:#221C1F;--row-line:#2A2226;--hover:#231D20;--seg-bg:#2A2226;--line:#33292D}
+.theme-pop{width:340px}
+.theme-pop .th-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 </style>
 </head>
 <body>
@@ -556,7 +571,7 @@ html[data-theme="dark"] .top button.pri{background:var(--pri)}
     </div>
   </main>
   <div class="help-mask hidden" id="helpMask"></div>
-  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><b>Hướng dẫn sử dụng</b><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
+  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 09:13</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
 </div>
 
 <div id="toasts"></div>
@@ -3003,7 +3018,7 @@ async function dtRun(items, isUndo){
       delete st.dt.sel[x.f.key];
       undo.push({ dirId: x.f.dirId, path: dirPath + nm, old: x.f.name });
       ok.push(`${x.f.name} → ${nm}`);
-    } catch(e){ errs.push(`${x.f.name}: ${e.name === "NotAllowedError" ? "trình duyệt không cho sửa file này (file đang mở, chỉ đọc hoặc OneDrive chưa tải về máy)" : e.name === "NoModificationAllowedError" || e.name === "InvalidStateError" ? "file đang được mở ở chương trình khác" : e.message}`); }
+    } catch(e){ errs.push(`${x.f.name}: ${e.name === "NotAllowedError" ? "trình duyệt không cho sửa file này (file đang mở, chỉ đọc hoặc OneDrive chưa tải về máy)" : e.name === "NoModificationAllowedError" || e.name === "InvalidStateError" ? "file đang được mở ở chương trình khác" : e.message} [${e.name}]`); }
   }
   saveParsed();
   if (!isUndo) dtUndoSet(undo); else dtUndoSet([]);
@@ -3105,12 +3120,22 @@ const THEMES = [
   ["tiktok", "TikTok", ["#000000", "#FE2C55", "#25F4EE"]],
   ["meta", "Meta", ["#0A1F44", "#0866FF", "#F2F5FA"]],
   ["ngoc", "Ngọc bích", ["#0B2B26", "#0E7A63", "#F2F6F5"]],
+  ["sakura", "Hoa anh đào", ["#3B1A2B", "#D6457A", "#FBF5F8"]],
+  ["cam", "Cam hoàng hôn", ["#3A1F0B", "#E0661B", "#FAF6F2"]],
+  ["tim", "Tím oải hương", ["#22183F", "#7A4CD9", "#F6F4FB"]],
+  ["bien", "Đại dương", ["#08283A", "#0E8FB8", "#F2F7FA"]],
+  ["rung", "Rừng thông", ["#16261A", "#3F8A4A", "#F4F7F4"]],
+  ["caphe", "Cà phê sữa", ["#2A1E17", "#9A5B34", "#F8F5F2"]],
+  ["graphite", "Than chì", ["#1C1F24", "#3F4652", "#F4F5F7"]],
+  ["tet", "Đỏ Tết", ["#5A0E14", "#C8102E", "#F2C14E"]],
   ["dark", "Tối", ["#0A101D", "#151D2F", "#E04A5F"]],
+  ["dem", "Đêm xanh", ["#06131F", "#112133", "#3BA7E0"]],
+  ["dendo", "Đêm đỏ", ["#0E0A0B", "#1B1719", "#FF5A6E"]],
 ];
 function applyTheme(t){ if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; try { localStorage.setItem("theme", t); } catch(e){} renderThemePop(); }
 function renderThemePop(){
   const cur = document.documentElement.dataset.theme || "";
-  $("themePop").innerHTML = `<div class="th-t">Giao diện</div>` + THEMES.map(([id, name, c]) => `<button data-th="${id}" class="${id === cur ? "on" : ""}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join("")}</span>${name}</button>`).join("");
+  $("themePop").innerHTML = `<div class="th-t">Giao diện (${THEMES.length})</div><div class="th-grid">` + THEMES.map(([id, name, c]) => `<button data-th="${id}" class="${id === cur ? "on" : ""}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join("")}</span>${name}</button>`).join("") + `</div>`;
 }
 $("themeBtn").onclick = e => { e.stopPropagation(); $("themePop").classList.toggle("hidden"); };
 $("themePop").onclick = e => { const b = e.target.closest("button[data-th]"); if (b){ applyTheme(b.dataset.th); $("themePop").classList.add("hidden"); } };
