@@ -390,6 +390,11 @@ textarea:focus{outline:3px solid rgba(184,23,46,.16);border-color:var(--pri)}
 
 .kkl-warn{border:1px solid #F3B4BE;background:var(--red-50);color:var(--ink);border-radius:10px;padding:11px 14px;margin:0 0 12px;font-size:13px}
 .kkl-warn>b:first-child{color:var(--red)}
+
+.cp-guide{padding:14px 18px;border-color:#F3B4BE;background:var(--red-50)}
+.cp-g b:first-child{color:var(--red)}
+.cp-g ol{margin:8px 0;padding-left:20px;line-height:1.7}
+#pCp .tq-sum{grid-template-columns:1.3fr 0.7fr 1fr}
 </style>
 </head>
 <body>
@@ -444,10 +449,11 @@ textarea:focus{outline:3px solid rgba(184,23,46,.16);border-color:var(--pri)}
     <div class="tabs">
       <button class="tab" data-t="tq">Tổng quan</button>
       <button class="tab on" data-t="kq">Hóa đơn mới<span class="cnt" id="nKq">0</span></button>
-      <button class="tab" data-t="kk">Kê khai &amp; in theo kỳ</button>
+      <button class="tab" data-t="kk" title="Kê khai và in theo kỳ">Kê khai &amp; in</button>
       <button class="tab" data-t="am">Xuất AMIS</button>
-      <button class="tab" data-t="bk">Bảng kê điều chỉnh<span class="cnt" id="nBk">0</span></button>
-      <button class="tab" data-t="tl">Thiết lập thư mục<span class="cnt" id="nTl">0</span></button>
+      <button class="tab" data-t="cp" title="Hóa đơn KHÔNG KÊ KHAI – chi phí không hợp lý">CP không hợp lý<span class="cnt" id="nCp">0</span></button>
+      <button class="tab" data-t="bk" title="Bảng kê điều chỉnh">Điều chỉnh<span class="cnt" id="nBk">0</span></button>
+      <button class="tab" data-t="tl" title="Thiết lập thư mục">Thiết lập<span class="cnt" id="nTl">0</span></button>
       <button class="tab" data-t="dt">Đổi tên PDF</button>
       <button class="tab" data-t="nk">Nhật ký</button>
     </div>
@@ -574,6 +580,20 @@ textarea:focus{outline:3px solid rgba(184,23,46,.16);border-color:var(--pri)}
       <div class="s" style="margin-top:8px">Mỗi hóa đơn là 1 chứng từ mua dịch vụ, mỗi loại phí trên hóa đơn PDF là 1 dòng hàng tiền (như chứng từ MH trên AMIS). Số chứng từ tự tăng; lần tải sau trang nhớ số tiếp theo.</div>
     </div>
 
+    <div class="pane hidden" id="pCp">
+      <div class="tq-bar">
+        <div class="tq-sels">
+          <select id="cpYear" title="Năm"></select>
+          <select id="cpKy" title="Kỳ thuế"><option value="">Tất cả các kỳ</option></select>
+          <select id="cpCn" title="Chi nhánh"><option value="">Tất cả chi nhánh</option></select>
+        </div>
+        <span class="sp" style="flex:1"></span>
+        <button id="cpDl">Tải danh sách (.xlsx)</button>
+      </div>
+      <div class="tq-sum" id="cpSum"></div>
+      <div class="card cp-guide" id="cpGuide"></div>
+      <div class="card" id="cpList" style="margin-top:14px"></div>
+    </div>
     <div class="pane hidden" id="pBk">
       <div id="suggs"></div>
       <details class="set" id="setBox">
@@ -651,7 +671,7 @@ textarea:focus{outline:3px solid rgba(184,23,46,.16);border-color:var(--pri)}
       <div id="newsAdmin" class="hidden"></div>
     </div>
   </div>
-  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 10:37</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
+  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 11:03</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
 </div>
 
 <div id="toasts"></div>
@@ -2518,7 +2538,7 @@ $("addAdj").onclick = () => {
 };
 
 // ---------- chung ----------
-function showTab(t){ document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t)); for (const [k,id] of [["tq","pTq"],["kq","pKq"],["kk","pKk"],["am","pAm"],["bk","pBk"],["tl","pTl"],["dt","pDt"],["nk","pNk"]]) $(id).classList.toggle("hidden", t !== k); if (t === "dt") renderDt(); }
+function showTab(t){ document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t)); for (const [k,id] of [["tq","pTq"],["kq","pKq"],["kk","pKk"],["am","pAm"],["bk","pBk"],["tl","pTl"],["dt","pDt"],["cp","pCp"],["nk","pNk"]]) $(id).classList.toggle("hidden", t !== k); if (t === "dt") renderDt(); if (t === "cp") renderCp(); }
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showTab(b.dataset.t); };
 function updateBtns(){
   const n = allFiles().filter(f => f.status === "new" && f.include).length;
@@ -2526,7 +2546,7 @@ function updateBtns(){
   $("btnSave").disabled = !n && !adjDirty; $("btnDl").disabled = !n && !st.adj.length;
   $("btnSave").textContent = n ? `Ghi ${n} hóa đơn thẳng vào Excel` : "Ghi thẳng vào Excel";
 }
-function renderAll(){ renderSources(); renderFiles(); renderKq(); renderKk(); renderAm(); renderTq(); renderBk(); renderTl(); renderDt(); renderDup(); renderLog(); updateBtns(); updateAutoText();
+function renderAll(){ renderSources(); renderFiles(); renderKq(); renderKk(); renderAm(); renderTq(); renderBk(); renderTl(); renderDt(); renderCp(); renderDup(); renderLog(); updateBtns(); updateAutoText();
   const started = st.dirs.length || st.books.length; $("hero").classList.toggle("hidden", !!started); $("kqWrap").classList.toggle("hidden", !started); }
 $("heroBtn").onclick = () => $("addDir").onclick();
 renderAll();
@@ -3331,10 +3351,10 @@ try { applyTheme(localStorage.getItem("theme") || ""); } catch(e){ applyTheme(""
 
 
 // ---------- Hướng dẫn theo từng mục ----------
-const HELP = [{"id": "start", "title": "Bắt đầu", "items": ["Mở trang bằng Chrome hoặc Edge trên máy tính (trình duyệt khác chưa hỗ trợ ghi thẳng vào thư mục).", "Bấm <b>Kết nối thư mục</b> và chọn <b>thư mục gốc</b>: thư mục chứa cả các thư mục hóa đơn PDF và các file Excel theo dõi. Trình duyệt hỏi quyền xem và sửa, bấm <b>Cho phép</b>.", "Trang tự nhận các file Excel có bảng theo dõi (sheet DATA). Nếu file nằm chỗ khác, bấm <b>+ Thêm file</b>.", "Chưa có file theo dõi? Tải <b>file mẫu trống</b> TikTok hoặc Meta ở thanh bên trái, điền Đơn vị và MST, đặt vào thư mục gốc rồi bấm <b>Quét ngay</b>.", "Lần sau mở trang, thư mục đã kết nối được nhớ lại. Nếu trình duyệt hỏi lại quyền, bấm vào thư mục ở thanh bên trái để cấp lại."]}, {"id": "tq", "title": "Tổng quan", "items": ["Xem thuế nhà thầu (GTGT + TNDN) theo <b>Kỳ thuế</b> hoặc <b>Kỳ kê khai</b>, lọc theo năm, kỳ, chi nhánh và nhà thầu TikTok hay Meta.", "Ô đầu tiên là tổng thuế của phạm vi đang xem; ô giữa là <b>tiến độ kê khai</b>: phần đã kê khai và phần còn phải kê khai.", "Biểu đồ: phần tô đặc là đã kê khai, phần sọc là chưa kê khai. Rê chuột lên cột để xem chi tiết.", "Ô <b>Tất cả gian hàng</b>: tick một hoặc nhiều shop TikTok để chỉ xem thuế của các shop đó.", "Tick <b>Từng gian hàng</b> để tách số liệu TikTok theo từng gian hàng.", "Thuế suất dùng để tính nằm ở nút <b>Thuế suất</b>. Mặc định TikTok 10% GTGT + 5% TNDN, quy đổi hợp đồng NET ÷85% như sheet THUẾ."]}, {"id": "kq", "title": "Hóa đơn mới", "items": ["Liệt kê các PDF chưa có trong file Excel theo dõi, PDF lệch số tiền so với Excel, và PDF chưa biết ghi vào đâu.", "<b>Mới</b>: chưa có trong Excel. Kiểm tra chi nhánh, gian hàng, file ghi vào rồi bấm <b>Ghi thẳng vào Excel</b> ở cuối trang.", "<b>Lệch</b>: số tiền trong Excel khác PDF. Trang tự đưa vào <b>Bảng kê điều chỉnh</b>.", "<b>Cần thiết lập</b>: thư mục này chưa biết thuộc chi nhánh, gian hàng nào. Vào tab <b>Thiết lập thư mục</b> để chọn một lần, các lần sau tự nhớ.", "<b>Tải bản sao</b> tạo file Excel mới để tải về mà không sửa file gốc.", "<b>Báo trùng</b>: nếu một số hóa đơn có nhiều dòng trong file Excel, trang báo ở đầu tab này. Dòng giữ lại là dòng có nhiều thông tin nhất; bấm <b>Xóa dòng trùng</b> hai lần để xóa các dòng thừa. Dòng trùng mà số tiền khác nhau thì trang chỉ báo, bạn kiểm tra tay."]}, {"id": "kk", "title": "Kê khai và in theo kỳ", "items": ["Chọn file theo dõi và kỳ kê khai (ví dụ T12/2026), tick các hóa đơn kê khai trong kỳ rồi bấm ghi.", "Trang điền <b>Tình trạng kê khai = ĐÃ KÊ KHAI</b>, <b>Kỳ kê khai</b>, <b>Ngày kê khai</b> vào sheet DATA và tạo sheet in <b>KỲ Tmm.yyyy</b> (A4 ngang).", "Sheet in gồm các cột tới <b>Tổng thanh toán</b> và cột <b>Kỳ kê khai</b>; chi nhánh, gian hàng được ẩn khi in. Dòng Đơn vị và MST nằm dưới tiêu đề.", "Bạn cũng có thể gõ kỳ kê khai thẳng trong Excel; lần quét sau trang tự dựng lại sheet in cho kỳ đó."]}, {"id": "am", "title": "Xuất AMIS", "items": ["Tạo file nhập theo mẫu <b>Mua dịch vụ</b> của AMIS cho các hóa đơn của một kỳ hoặc tất cả các kỳ, gộp hoặc tách từng chi nhánh.", "Mỗi hóa đơn được tách thành các dòng phí (hoa hồng, phí giao dịch…) theo PDF. Dòng cảnh báo cho biết hóa đơn nào chỉ có một dòng tổng.", "Chứng từ <b>điều chỉnh giảm</b> mặc định không vào file AMIS: nhập tay bằng chứng từ giảm giá hàng mua, gắn với HĐ gốc ghi trong danh sách.", "Hóa đơn có Tình trạng <b>KHÔNG KÊ KHAI</b> được cảnh báo màu đỏ: vẫn có thể nhập AMIS để theo dõi, nhưng là <b>chi phí không hợp lý</b> (không được trừ khi tính thuế TNDN). Mặc định trang thêm “(CP không hợp lý)” vào diễn giải của các hóa đơn này; bỏ tick ở mục Thiết lập nếu không muốn.", "Mục <b>Mã đối tượng theo gian hàng</b>: ghi mã đối tượng AMIS cho từng shop (ví dụ TikTok TechMart → KH.TIKTECH). Cột Mã đối tượng trong file xuất lấy mã này; shop để trống thì dùng MST nhà cung cấp như cũ. Mã cũng sửa được ở tab Thiết lập thư mục.", "Khung <b>Đánh dấu đã nhập AMIS</b>: tick hóa đơn đã nhập, trang ghi “Đã nhập AMIS” vào cột cùng tên trong file theo dõi.", "Tài khoản, mã dịch vụ, diễn giải… chỉnh ở mục <b>Thiết lập</b> phía dưới và được nhớ cho lần sau."]}, {"id": "bk", "title": "Bảng kê điều chỉnh", "items": ["Tập hợp các hóa đơn đã kê khai sai số tiền: số đã kê khai, số đúng theo hóa đơn, chênh lệch, thuế GTGT và TNDN điều chỉnh.", "Ghi vào sheet <b>BẢNG KÊ ĐIỀU CHỈNH</b> của file theo dõi để in và lưu cùng hồ sơ.", "Có thể thêm dòng thủ công và ghi lý do ở cột Ghi chú."]}, {"id": "tl", "title": "Thiết lập thư mục", "items": ["Với mỗi thư mục hóa đơn, chọn file Excel ghi vào, chi nhánh và tên gian hàng.", "Cột <b>Mã đối tượng AMIS</b>: mã dùng khi xuất file nhập AMIS cho gian hàng đó.", "Trang tự học từ các hóa đơn đã có trong Excel; chỉ cần chỉnh khi trang đoán sai hoặc chưa đoán được.", "Thiết lập được lưu trên trình duyệt này."]}, {"id": "dt", "title": "Đổi tên PDF", "items": ["Đổi tên hàng loạt file hóa đơn theo một mẫu. Mặc định: <b>{so} - T{thang} - {GH}</b>, ví dụ “VNEC202610002241944 - T9 - TIKTOK AOC.pdf”.", "Bấm các mã để ghép mẫu khác. Thông tin lấy từ nội dung PDF và file theo dõi, không dựa vào tên cũ.", "Gian hàng lấy theo thứ tự: dòng của hóa đơn trong file Excel; nếu chưa có thì theo <b>Thiết lập thư mục</b>; nếu vẫn chưa có thì đoán từ <b>tên thư mục</b> (tìm tên shop đã có trong Excel nằm trong đường dẫn, không có thì lấy tên thư mục cấp 1). Cột <b>Gian hàng lấy từ</b> trong bảng xem trước cho biết nguồn; dòng đoán theo tên thư mục được tô cam để bạn kiểm tra. Mã <b>{thumuc}</b>, <b>{thumuc1}</b> đưa tên thư mục vào tên file.", "Tick các file cần đổi, bấm <b>Đổi tên</b> hai lần để xác nhận. File trùng tên được thêm (2), không ghi đè.", "Bấm <b>Hoàn tác lần đổi tên trước</b> nếu muốn trả lại tên cũ.", "Nếu báo không đổi được: đóng file PDF đang mở, kiểm tra OneDrive đã tải file về máy, rồi thử lại."]}, {"id": "nk", "title": "Nhật ký và tự động quét", "items": ["Bật <b>Tự động quét</b> ở thanh trên cùng để trang tự kiểm tra thư mục theo chu kỳ, tự ghi hóa đơn mới và báo cho bạn.", "Mọi lần ghi, đổi tên, cảnh báo đều được ghi lại trong tab <b>Nhật ký</b>. Chuông ở góc phải cho biết có cập nhật mới.", "Khi file Excel đang mở, trang không ghi được và sẽ nhắc bạn đóng file; lần quét sau tự ghi tiếp.", "Nút loa ở thanh trên cùng: xem <b>thông báo cập nhật</b> từ người phát triển; có thông báo mới thì nút hiện số. Nút tin nhắn: <b>gửi góp ý</b>, báo lỗi hoặc hỏi cách dùng."]}, {"id": "rules", "title": "Nguyên tắc hoạt động", "items": ["<b>Không xóa dữ liệu của bạn.</b> Trang chỉ thêm dòng mới, điền các cột trạng thái và tạo sheet in; dòng đã có chỉ được sửa khi bạn bấm ghi.", "<b>Đọc nội dung, không đọc tên file.</b> Số hóa đơn, ngày, số tiền lấy từ chữ trong PDF, nên đặt tên file thế nào cũng được.", "<b>Không trùng.</b> Mỗi số hóa đơn chỉ có một dòng; PDF trùng nội dung được bỏ qua.", "<b>Công thức thuế giống file của bạn.</b> Hợp đồng NET: thuế = ROUND(chi phí ÷ 85% × thuế suất, 0), làm tròn theo từng kỳ, nhà thầu, chi nhánh như sheet THUẾ.", "<b>Dữ liệu ở trên máy bạn.</b> Trang chạy trong trình duyệt, đọc và ghi file trực tiếp trong thư mục; không tải hóa đơn lên máy chủ nào.", "<b>Kiểm tra trước khi ghi.</b> Các thay đổi lớn (ghi hàng loạt, đổi tên file) luôn có bước xem trước hoặc xác nhận."]}, {"id": "files", "title": "File theo dõi và các cột", "items": ["TikTok – sheet DATA, bảng Table1: STT, Chi nhánh, Tên gian hàng, Số hóa đơn / chứng từ, Ngày, Kỳ thuế, Nhà cung cấp, MST, Loại chứng từ, Tiền chưa thuế, Tiền thuế, Tổng thanh toán, Tình trạng kê khai, Kỳ kê khai, Ngày kê khai, Doanh thu tính thuế (= Tiền chưa thuế ÷ 85%), GTGT, TNDN (= doanh thu tính thuế × thuế suất ở ô Q3, R3; tự tính), Ghi chú, Đã nhập AMIS.", "Meta – sheet Phí QC Meta: Kỳ (tháng), Ngày thanh toán, Loại sản phẩm, Số tham chiếu, ID giao dịch, Phí quảng cáo đã thanh toán, Tình trạng kê khai, Kỳ kê khai, Đã nhập AMIS; thuế suất GTGT ở ô C2.", "Có thể thêm cột riêng (ví dụ GTGT, TNDN) bên phải bảng; trang nhận cột theo tên tiêu đề nên thứ tự cột không quan trọng.", "Sheet THUẾ tổng hợp theo kỳ thuế và nhà cung cấp; trang tự thêm dòng cho kỳ mới."]}];
+const HELP = [{"id": "start", "title": "Bắt đầu", "items": ["Mở trang bằng Chrome hoặc Edge trên máy tính (trình duyệt khác chưa hỗ trợ ghi thẳng vào thư mục).", "Bấm <b>Kết nối thư mục</b> và chọn <b>thư mục gốc</b>: thư mục chứa cả các thư mục hóa đơn PDF và các file Excel theo dõi. Trình duyệt hỏi quyền xem và sửa, bấm <b>Cho phép</b>.", "Trang tự nhận các file Excel có bảng theo dõi (sheet DATA). Nếu file nằm chỗ khác, bấm <b>+ Thêm file</b>.", "Chưa có file theo dõi? Tải <b>file mẫu trống</b> TikTok hoặc Meta ở thanh bên trái, điền Đơn vị và MST, đặt vào thư mục gốc rồi bấm <b>Quét ngay</b>.", "Lần sau mở trang, thư mục đã kết nối được nhớ lại. Nếu trình duyệt hỏi lại quyền, bấm vào thư mục ở thanh bên trái để cấp lại."]}, {"id": "tq", "title": "Tổng quan", "items": ["Xem thuế nhà thầu (GTGT + TNDN) theo <b>Kỳ thuế</b> hoặc <b>Kỳ kê khai</b>, lọc theo năm, kỳ, chi nhánh và nhà thầu TikTok hay Meta.", "Ô đầu tiên là tổng thuế của phạm vi đang xem; ô giữa là <b>tiến độ kê khai</b>: phần đã kê khai và phần còn phải kê khai.", "Biểu đồ: phần tô đặc là đã kê khai, phần sọc là chưa kê khai. Rê chuột lên cột để xem chi tiết.", "Ô <b>Tất cả gian hàng</b>: tick một hoặc nhiều shop TikTok để chỉ xem thuế của các shop đó.", "Tick <b>Từng gian hàng</b> để tách số liệu TikTok theo từng gian hàng.", "Thuế suất dùng để tính nằm ở nút <b>Thuế suất</b>. Mặc định TikTok 10% GTGT + 5% TNDN, quy đổi hợp đồng NET ÷85% như sheet THUẾ."]}, {"id": "kq", "title": "Hóa đơn mới", "items": ["Liệt kê các PDF chưa có trong file Excel theo dõi, PDF lệch số tiền so với Excel, và PDF chưa biết ghi vào đâu.", "<b>Mới</b>: chưa có trong Excel. Kiểm tra chi nhánh, gian hàng, file ghi vào rồi bấm <b>Ghi thẳng vào Excel</b> ở cuối trang.", "<b>Lệch</b>: số tiền trong Excel khác PDF. Trang tự đưa vào <b>Bảng kê điều chỉnh</b>.", "<b>Cần thiết lập</b>: thư mục này chưa biết thuộc chi nhánh, gian hàng nào. Vào tab <b>Thiết lập thư mục</b> để chọn một lần, các lần sau tự nhớ.", "<b>Tải bản sao</b> tạo file Excel mới để tải về mà không sửa file gốc.", "<b>Báo trùng</b>: nếu một số hóa đơn có nhiều dòng trong file Excel, trang báo ở đầu tab này. Dòng giữ lại là dòng có nhiều thông tin nhất; bấm <b>Xóa dòng trùng</b> hai lần để xóa các dòng thừa. Dòng trùng mà số tiền khác nhau thì trang chỉ báo, bạn kiểm tra tay."]}, {"id": "kk", "title": "Kê khai và in theo kỳ", "items": ["Chọn file theo dõi và kỳ kê khai (ví dụ T12/2026), tick các hóa đơn kê khai trong kỳ rồi bấm ghi.", "Trang điền <b>Tình trạng kê khai = ĐÃ KÊ KHAI</b>, <b>Kỳ kê khai</b>, <b>Ngày kê khai</b> vào sheet DATA và tạo sheet in <b>KỲ Tmm.yyyy</b> (A4 ngang).", "Sheet in gồm các cột tới <b>Tổng thanh toán</b> và cột <b>Kỳ kê khai</b>; chi nhánh, gian hàng được ẩn khi in. Dòng Đơn vị và MST nằm dưới tiêu đề.", "Bạn cũng có thể gõ kỳ kê khai thẳng trong Excel; lần quét sau trang tự dựng lại sheet in cho kỳ đó."]}, {"id": "am", "title": "Xuất AMIS", "items": ["Tạo file nhập theo mẫu <b>Mua dịch vụ</b> của AMIS cho các hóa đơn của một kỳ hoặc tất cả các kỳ, gộp hoặc tách từng chi nhánh.", "Mỗi hóa đơn được tách thành các dòng phí (hoa hồng, phí giao dịch…) theo PDF. Dòng cảnh báo cho biết hóa đơn nào chỉ có một dòng tổng.", "Chứng từ <b>điều chỉnh giảm</b> mặc định không vào file AMIS: nhập tay bằng chứng từ giảm giá hàng mua, gắn với HĐ gốc ghi trong danh sách.", "Hóa đơn có Tình trạng <b>KHÔNG KÊ KHAI</b> được cảnh báo màu đỏ: vẫn có thể nhập AMIS để theo dõi, nhưng là <b>chi phí không hợp lý</b> (không được trừ khi tính thuế TNDN). Mặc định trang thêm “(CP không hợp lý)” vào diễn giải của các hóa đơn này; bỏ tick ở mục Thiết lập nếu không muốn.", "Mục <b>Mã đối tượng theo gian hàng</b>: ghi mã đối tượng AMIS cho từng shop (ví dụ TikTok TechMart → KH.TIKTECH). Cột Mã đối tượng trong file xuất lấy mã này; shop để trống thì dùng MST nhà cung cấp như cũ. Mã cũng sửa được ở tab Thiết lập thư mục.", "Khung <b>Đánh dấu đã nhập AMIS</b>: tick hóa đơn đã nhập, trang ghi “Đã nhập AMIS” vào cột cùng tên trong file theo dõi.", "Tài khoản, mã dịch vụ, diễn giải… chỉnh ở mục <b>Thiết lập</b> phía dưới và được nhớ cho lần sau."]}, {"id": "cp", "title": "Chi phí không hợp lý", "items": ["Liệt kê mọi hóa đơn có Tình trạng kê khai = <b>KHÔNG KÊ KHAI</b> trong các file theo dõi, lọc theo năm, kỳ thuế, chi nhánh.", "Mỗi dòng có tiền chưa thuế, thuế ghi trên hóa đơn, tổng thanh toán, nội dung các khoản phí và đã nhập AMIS hay chưa.", "Khung <b>Gợi ý hạch toán</b>: ghi nhận chi phí theo tổng tiền thanh toán (gồm cả thuế trên hóa đơn), theo dõi riêng là chi phí không được trừ và cộng vào chỉ tiêu B4 khi quyết toán TNDN; không kê khai thuế nhà thầu cho các hóa đơn này.", "Bấm <b>Tải danh sách</b> để lấy file Excel kèm hồ sơ."]}, {"id": "bk", "title": "Bảng kê điều chỉnh", "items": ["Tập hợp các hóa đơn đã kê khai sai số tiền: số đã kê khai, số đúng theo hóa đơn, chênh lệch, thuế GTGT và TNDN điều chỉnh.", "Ghi vào sheet <b>BẢNG KÊ ĐIỀU CHỈNH</b> của file theo dõi để in và lưu cùng hồ sơ.", "Có thể thêm dòng thủ công và ghi lý do ở cột Ghi chú."]}, {"id": "tl", "title": "Thiết lập thư mục", "items": ["Với mỗi thư mục hóa đơn, chọn file Excel ghi vào, chi nhánh và tên gian hàng.", "Cột <b>Mã đối tượng AMIS</b>: mã dùng khi xuất file nhập AMIS cho gian hàng đó.", "Trang tự học từ các hóa đơn đã có trong Excel; chỉ cần chỉnh khi trang đoán sai hoặc chưa đoán được.", "Thiết lập được lưu trên trình duyệt này."]}, {"id": "dt", "title": "Đổi tên PDF", "items": ["Đổi tên hàng loạt file hóa đơn theo một mẫu. Mặc định: <b>{so} - T{thang} - {GH}</b>, ví dụ “VNEC202610002241944 - T9 - TIKTOK AOC.pdf”.", "Bấm các mã để ghép mẫu khác. Thông tin lấy từ nội dung PDF và file theo dõi, không dựa vào tên cũ.", "Gian hàng lấy theo thứ tự: dòng của hóa đơn trong file Excel; nếu chưa có thì theo <b>Thiết lập thư mục</b>; nếu vẫn chưa có thì đoán từ <b>tên thư mục</b> (tìm tên shop đã có trong Excel nằm trong đường dẫn, không có thì lấy tên thư mục cấp 1). Cột <b>Gian hàng lấy từ</b> trong bảng xem trước cho biết nguồn; dòng đoán theo tên thư mục được tô cam để bạn kiểm tra. Mã <b>{thumuc}</b>, <b>{thumuc1}</b> đưa tên thư mục vào tên file.", "Tick các file cần đổi, bấm <b>Đổi tên</b> hai lần để xác nhận. File trùng tên được thêm (2), không ghi đè.", "Bấm <b>Hoàn tác lần đổi tên trước</b> nếu muốn trả lại tên cũ.", "Nếu báo không đổi được: đóng file PDF đang mở, kiểm tra OneDrive đã tải file về máy, rồi thử lại."]}, {"id": "nk", "title": "Nhật ký và tự động quét", "items": ["Bật <b>Tự động quét</b> ở thanh trên cùng để trang tự kiểm tra thư mục theo chu kỳ, tự ghi hóa đơn mới và báo cho bạn.", "Mọi lần ghi, đổi tên, cảnh báo đều được ghi lại trong tab <b>Nhật ký</b>. Chuông ở góc phải cho biết có cập nhật mới.", "Khi file Excel đang mở, trang không ghi được và sẽ nhắc bạn đóng file; lần quét sau tự ghi tiếp.", "Nút loa ở thanh trên cùng: xem <b>thông báo cập nhật</b> từ người phát triển; có thông báo mới thì nút hiện số. Nút tin nhắn: <b>gửi góp ý</b>, báo lỗi hoặc hỏi cách dùng."]}, {"id": "rules", "title": "Nguyên tắc hoạt động", "items": ["<b>Không xóa dữ liệu của bạn.</b> Trang chỉ thêm dòng mới, điền các cột trạng thái và tạo sheet in; dòng đã có chỉ được sửa khi bạn bấm ghi.", "<b>Đọc nội dung, không đọc tên file.</b> Số hóa đơn, ngày, số tiền lấy từ chữ trong PDF, nên đặt tên file thế nào cũng được.", "<b>Không trùng.</b> Mỗi số hóa đơn chỉ có một dòng; PDF trùng nội dung được bỏ qua.", "<b>Công thức thuế giống file của bạn.</b> Hợp đồng NET: thuế = ROUND(chi phí ÷ 85% × thuế suất, 0), làm tròn theo từng kỳ, nhà thầu, chi nhánh như sheet THUẾ.", "<b>Dữ liệu ở trên máy bạn.</b> Trang chạy trong trình duyệt, đọc và ghi file trực tiếp trong thư mục; không tải hóa đơn lên máy chủ nào.", "<b>Kiểm tra trước khi ghi.</b> Các thay đổi lớn (ghi hàng loạt, đổi tên file) luôn có bước xem trước hoặc xác nhận."]}, {"id": "files", "title": "File theo dõi và các cột", "items": ["TikTok – sheet DATA, bảng Table1: STT, Chi nhánh, Tên gian hàng, Số hóa đơn / chứng từ, Ngày, Kỳ thuế, Nhà cung cấp, MST, Loại chứng từ, Tiền chưa thuế, Tiền thuế, Tổng thanh toán, Tình trạng kê khai, Kỳ kê khai, Ngày kê khai, Doanh thu tính thuế (= Tiền chưa thuế ÷ 85%), GTGT, TNDN (= doanh thu tính thuế × thuế suất ở ô Q3, R3; tự tính), Ghi chú, Đã nhập AMIS.", "Meta – sheet Phí QC Meta: Kỳ (tháng), Ngày thanh toán, Loại sản phẩm, Số tham chiếu, ID giao dịch, Phí quảng cáo đã thanh toán, Tình trạng kê khai, Kỳ kê khai, Đã nhập AMIS; thuế suất GTGT ở ô C2.", "Có thể thêm cột riêng (ví dụ GTGT, TNDN) bên phải bảng; trang nhận cột theo tên tiêu đề nên thứ tự cột không quan trọng.", "Sheet THUẾ tổng hợp theo kỳ thuế và nhà cung cấp; trang tự thêm dòng cho kỳ mới."]}];
 function curTab(){ return document.querySelector(".tab.on")?.dataset.t || "kq"; }
 function openHelp(id){
-  const map = { tq:"tq", kq:"kq", kk:"kk", am:"am", bk:"bk", tl:"tl", dt:"dt", nk:"nk" };
+  const map = { tq:"tq", kq:"kq", kk:"kk", am:"am", cp:"cp", bk:"bk", tl:"tl", dt:"dt", nk:"nk" };
   id = id || (st.dirs.length || st.books.length ? map[curTab()] : "start") || "start";
   const sec = HELP.find(h => h.id === id) || HELP[0];
   $("helpNav").innerHTML = HELP.map(h => `<button data-h="${h.id}" class="${h.id === sec.id ? "on" : ""}">${esc(h.title)}</button>`).join("");
@@ -3423,7 +3443,7 @@ $("fbSend").onclick = async () => {
   try {
     const res = await fetch("https://formsubmit.co/ajax/" + FB_TO, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
       body: JSON.stringify({ _subject:`Veritax – ${$("fbType").value}`, "Loại": $("fbType").value, "Tên": $("fbName").value.trim() || "(không ghi)",
-        "Liên hệ": $("fbContact").value.trim() || "(không ghi)", "Nội dung": msg, "Phiên bản": "15/12/2026 10:37", "Trình duyệt": navigator.userAgent, _template:"table", _captcha:"false" }) });
+        "Liên hệ": $("fbContact").value.trim() || "(không ghi)", "Nội dung": msg, "Phiên bản": "15/12/2026 11:03", "Trình duyệt": navigator.userAgent, _template:"table", _captcha:"false" }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || String(j.success) === "false") throw new Error(j.message || ("HTTP " + res.status));
     $("fbMsg").value = ""; $("fbStatus").textContent = "Đã gửi. Cảm ơn bạn!"; bt.textContent = "Đã gửi";
@@ -3478,6 +3498,73 @@ function renderNewsAdmin(){
   };
 }
 loadNews(); setInterval(loadNews, 30 * 60 * 1000);
+
+
+// ---------- Chi phí không hợp lý: hóa đơn KHÔNG KÊ KHAI ----------
+function cpRows(){
+  const out = [];
+  for (const b of loaded()){
+    const kind = b.wb.data.kind;
+    for (const r of b.wb.rows){
+      if (!r.so || !isKKL(r)) continue;
+      let ky = typeof r.ky === "number" ? (d => kyOf(d.m, d.y))(fromSerial(r.ky)) : String(r.ky || "").trim();
+      const cn = kind === "meta" ? (b.name.split("_")[0] || "").trim() : String(r.cn || b.name.split("_")[0] || "").trim();
+      const tien = r.tien || 0, thue = r.thue || 0;
+      out.push({ b, r, kind, ky, cn, gh: kind === "meta" ? "Meta" : String(r.gh || "").trim(), tien, thue, tong: r.tong != null && typeof r.tong === "number" ? r.tong : tien + thue });
+    }
+  }
+  return out.sort((a, b) => kyNum(a.ky) - kyNum(b.ky) || a.cn.localeCompare(b.cn) || String(a.r.so).localeCompare(String(b.r.so)));
+}
+function renderCp(){
+  if (!$("cpList")) return;
+  const all = cpRows();
+  $("nCp").textContent = all.length;
+  if (!all.length){ $("cpSum").innerHTML = ""; $("cpGuide").innerHTML = ""; $("cpList").innerHTML = `<div class="empty">Chưa có hóa đơn nào có Tình trạng kê khai = KHÔNG KÊ KHAI.</div>`; $("cpDl").disabled = true; return; }
+  const years = [...new Set(all.map(x => +x.ky.slice(4) || 0))].filter(Boolean).sort((a, b) => b - a);
+  const y = years.includes(+$("cpYear").value) ? +$("cpYear").value : (years[0] || "");
+  $("cpYear").innerHTML = years.map(v => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("");
+  const inY = all.filter(x => +x.ky.slice(4) === y);
+  const kys = [...new Set(inY.map(x => x.ky))].sort((a, b) => kyNum(a) - kyNum(b));
+  const ky = kys.includes($("cpKy").value) ? $("cpKy").value : "";
+  $("cpKy").innerHTML = `<option value="">Tất cả các kỳ</option>` + kys.map(k => `<option ${k === ky ? "selected" : ""}>${k}</option>`).join("");
+  const cns = [...new Set(inY.map(x => x.cn))].sort();
+  const cn = cns.includes($("cpCn").value) ? $("cpCn").value : "";
+  $("cpCn").innerHTML = `<option value="">Tất cả chi nhánh</option>` + cns.map(c => `<option ${c === cn ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const xs = inY.filter(x => (!ky || x.ky === ky) && (!cn || x.cn === cn));
+  const S = xs.reduce((a, x) => (a.tien += x.tien, a.thue += x.thue, a.tong += x.tong, a), { tien:0, thue:0, tong:0 });
+  const per = ky ? `kỳ ${ky}` : `năm ${y}`;
+  const nAmis = xs.filter(x => String(x.r.amis || "").trim() && !/^chưa/i.test(String(x.r.amis))).length;
+  $("cpSum").innerHTML = `<div class="tq-main"><span>Chi phí không hợp lý ${per}${cn ? " – " + esc(cn) : ""}</span><b>${fmtN(S.tong)}</b>
+      <div class="tq-split"><div><i>Tiền chưa thuế</i>${fmtN(S.tien)}</div><div><i>Thuế trên hóa đơn</i>${fmtN(S.thue)}</div></div></div>
+    <div class="tq-cost"><span>Số hóa đơn</span><b>${xs.length}</b><div class="tq-split"><div><i>Đã nhập AMIS</i>${nAmis}/${xs.length}</div></div></div>
+    <div class="tq-cost"><span>Theo chi nhánh</span><div class="tq-split" style="flex-direction:column;gap:4px;margin-top:6px">${[...new Set(xs.map(x => x.cn))].map(c => `<div><i>${esc(c)}</i>${fmtN(xs.filter(x => x.cn === c).reduce((a, x) => a + x.tong, 0))}</div>`).join("")}</div></div>`;
+  const tk = $("amTkCP")?.value.trim() || "6421", tkNo = $("amTkNo")?.value.trim() || "331";
+  $("cpGuide").innerHTML = `<div class="cp-g"><b>Gợi ý hạch toán</b>
+    <ol>
+      <li>Ghi nhận chi phí theo tổng tiền thanh toán, gồm cả tiền thuế ghi trên hóa đơn (nhà thầu đã tự tính thuế, không khấu trừ được): <b>Nợ ${esc(tk)} / Có ${esc(tkNo)}</b> – ${fmtN(S.tong)}.</li>
+      <li>Theo dõi riêng là <b>chi phí không được trừ</b>: khi quyết toán thuế TNDN, cộng khoản này vào chỉ tiêu B4 “Chi phí không được trừ” trên tờ khai 03/TNDN.</li>
+      <li>Không kê khai thuế nhà thầu thay cho các hóa đơn này, và không đưa vào tờ khai 01/NTNN.</li>
+    </ol>
+    <div class="s">Khi xuất file AMIS, diễn giải các hóa đơn này có thêm “(CP không hợp lý)” để dễ lọc. Đây là gợi ý theo cách làm phổ biến; tài khoản và cách hạch toán cụ thể theo quy định của công ty bạn.</div></div>`;
+  $("cpList").innerHTML = `<div style="overflow:auto"><table style="min-width:1200px"><thead><tr><th>Kỳ thuế</th><th>Chi nhánh</th><th>Gian hàng</th><th>Số hóa đơn</th><th>Ngày</th><th>Nhà cung cấp</th><th class="r">Tiền chưa thuế</th><th class="r">Thuế trên HĐ</th><th class="r">Tổng thanh toán</th><th>Nội dung phí</th><th>Đã nhập AMIS</th><th>Ghi chú</th></tr></thead><tbody>` +
+    xs.map(x => { const L = x.kind === "tiktok" ? amLinesFor(x.r).lines : []; const am = String(x.r.amis || "").trim();
+      return `<tr><td>${esc(x.ky)}</td><td><b>${esc(x.cn)}</b></td><td>${esc(x.gh)}</td><td style="white-space:nowrap"><b>${esc(x.r.so)}</b></td>
+      <td>${typeof x.r.ngay === "number" ? fmtDate(fromSerial(x.r.ngay)) : ""}</td><td style="white-space:nowrap">${esc(x.r.ncc || (x.kind === "meta" ? "Meta" : ""))}<div class="s">${esc(String(x.r.mst || ""))}</div></td>
+      <td class="r">${fmtN(x.tien)}</td><td class="r">${fmtN(x.thue)}</td><td class="r"><b>${fmtN(x.tong)}</b></td>
+      <td class="s" style="white-space:nowrap">${L.map(l => `${esc(l.name)}: <b>${fmtN(l.amt)}</b>`).join("<br>") || "—"}</td>
+      <td>${am && !/^chưa/i.test(am) ? `<span class="badge b-same">${esc(am)}</span>` : `<span class="badge b-skip">Chưa nhập</span>`}</td><td class="s">${esc(x.r.gc || "")}</td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td colspan="6">Tổng cộng (${xs.length})</td><td class="r">${fmtN(S.tien)}</td><td class="r">${fmtN(S.thue)}</td><td class="r">${fmtN(S.tong)}</td><td colspan="3"></td></tr></tfoot></table></div>`;
+  $("cpDl").disabled = !xs.length;
+  $("cpDl").onclick = async () => {
+    const head = ["STT","Kỳ thuế","Chi nhánh","Gian hàng","Số hóa đơn","Ngày","Nhà cung cấp","MST","Tiền chưa thuế","Thuế trên HĐ","Tổng thanh toán","Nội dung phí","Đã nhập AMIS","Ghi chú"];
+    const rows = xs.map((x, i) => [i + 1, x.ky, x.cn, x.gh, x.r.so, typeof x.r.ngay === "number" ? fmtDate(fromSerial(x.r.ngay)) : "", x.r.ncc || "", String(x.r.mst || ""), x.tien, x.thue, x.tong,
+      (x.kind === "tiktok" ? amLinesFor(x.r).lines : []).map(l => `${l.name}: ${fmtN(l.amt)}`).join("; "), String(x.r.amis || "").trim() || "Chưa nhập", x.r.gc || ""]);
+    rows.push(["", "", "", "", "Tổng cộng", "", "", "", S.tien, S.thue, S.tong, "", "", ""]);
+    const blob = await simpleXlsx("CP khong hop ly", `DANH SÁCH HÓA ĐƠN CHI PHÍ KHÔNG HỢP LÝ (KHÔNG KÊ KHAI) – ${ky ? "KỲ " + ky : "NĂM " + y}${cn ? " – " + cn : ""}`, head, rows);
+    amDownload(blob, `Chi phi khong hop ly_${ky ? ky.replace("/", ".") : y}${cn ? "_" + cn : ""}.xlsx`);
+  };
+}
+["cpYear","cpKy","cpCn"].forEach(id => $(id).onchange = renderCp);
 
 </script>
 </body>
