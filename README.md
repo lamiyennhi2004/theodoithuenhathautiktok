@@ -1,4 +1,6 @@
-# Theo dõi thuế nhà thầu (TikTok, Meta)
+<img src="brand/veritax-seal.svg" width="96" alt="Veritax">
+
+# Veritax – Quản lý thuế nhà thầu TikTok và Meta
 
 Trang web chạy trên Chrome/Edge, theo dõi thư mục hóa đơn PDF và tự cập nhật các file Excel theo dõi thuế nhà thầu.
 
@@ -25,3 +27,6 @@ Tải file Excel theo dõi trống (cũng có nút tải ngay trên trang):
 
 - [Mẫu TikTok](mau/MAU_TIKTOK.xlsx)
 - [Mẫu Meta](mau/MAU_META.xlsx)
+
+- **Đổi tên PDF**: đổi tên hàng loạt file hóa đơn theo một mẫu (mặc định `{so} - T{thang} - {GH}`), có xem trước và hoàn tác.
+- File mẫu trống trong thư mục `mau/` dùng được cho mọi công ty.
