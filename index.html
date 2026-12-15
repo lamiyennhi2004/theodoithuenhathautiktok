@@ -348,6 +348,23 @@ html[data-theme="dendo"]{--navy:#0E0A0B;--navy-2:#1A1214;--navy-3:#2A1C1F;--seal
 @media (max-width:980px){#scanNow{padding:7px 10px}}
 .help-fab{position:fixed;right:18px;bottom:76px;z-index:60;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--seal);color:#fff;border:none;box-shadow:0 6px 18px rgba(14,26,51,.28);font-weight:700;font-size:18px;padding:0}
 .help-fab:hover{background:var(--seal-d)}
+
+/* báo trùng */
+.dup-card{border:1px solid #F0C36D;background:var(--amb-50);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.dup-hd{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;color:var(--ink)}
+.dup-hd b{color:var(--amb)}
+.dup-card table{background:var(--card)}
+.dup-row{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--red-50);color:var(--red);margin:1px 2px;text-decoration:line-through}
+.dup-row.keep{background:var(--ok-50);color:var(--ok);text-decoration:none;font-weight:600}
+/* chọn gian hàng ở Tổng quan */
+.shopbox{position:relative}
+.shopbox summary{list-style:none;cursor:pointer;padding:6px 28px 6px 10px;border:1px solid var(--btn-line,#D3D9E3);border-radius:8px;background:var(--card);font-size:13px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.shopbox summary::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:translateY(-70%) rotate(45deg)}
+.shopbox summary::-webkit-details-marker{display:none}
+.shopbox.on summary{border-color:var(--seal);color:var(--seal);font-weight:600}
+.shop-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:260px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(14,26,51,.16);display:flex;flex-direction:column;gap:2px}
+.shop-list label{padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+.shop-list label:hover{background:var(--hover)}
 </style>
 </head>
 <body>
@@ -435,6 +452,7 @@ html[data-theme="dendo"]{--navy:#0E0A0B;--navy-2:#1A1214;--navy-3:#2A1C1F;--seal
           <br>Bỏ file mẫu vào thư mục gốc, đổi tên theo chi nhánh (VD: NVU_THEO DÕI…xlsx) rồi kết nối.</div>
       </div>
       <div id="kqWrap" class="hidden">
+        <div id="dupBox"></div>
         <div class="bar">
           <span id="kqNote">Hóa đơn chưa có trong Excel sẽ hiện ở đây.</span>
           <span class="sp"></span>
@@ -456,6 +474,7 @@ html[data-theme="dendo"]{--navy:#0E0A0B;--navy-2:#1A1214;--navy-3:#2A1C1F;--seal
           <select id="tqYear" title="Năm"></select>
           <select id="tqKy" title="Kỳ"><option value="">Tất cả các kỳ</option></select>
           <select id="tqScope" title="Chi nhánh"><option value="">Gộp tất cả chi nhánh</option></select>
+          <details class="shopbox" id="tqShopBox"><summary><span id="tqShopLbl">Tất cả gian hàng</span></summary><div class="shop-list" id="tqShopList"></div></details>
           <label class="chkl s"><input type="checkbox" id="tqGh"> Từng gian hàng</label>
         </div>
         <details class="tq-rate" id="tqSet"><summary title="Thuế suất dùng để tính">Thuế suất</summary>
@@ -581,7 +600,7 @@ html[data-theme="dendo"]{--navy:#0E0A0B;--navy-2:#1A1214;--navy-3:#2A1C1F;--seal
   </main>
   <button class="help-fab" id="helpFab" title="Hướng dẫn cho mục đang xem" aria-label="Hướng dẫn">?</button>
   <div class="help-mask hidden" id="helpMask"></div>
-  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 09:21</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
+  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 15/12/2026 09:28</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
 </div>
 
 <div id="toasts"></div>
@@ -1277,6 +1296,24 @@ async function buildOutput(wb, plan){
     const keep = [];
     for (const a of plan.append){ const k = a.so ? normInvNo(a.so) : null; if (k && have.has(k)){ log.push(`Bỏ qua ${a.so}: đã có trong file`); continue; } if (k) have.add(k); keep.push(a); }
     plan.append = keep;
+  }
+  // xóa dòng trùng (giữ dòng đầu), làm từ dưới lên
+  if (plan.delRows?.length){
+    const want = [...new Set(plan.delRows)].filter(r => r > data.ref.r1 && r <= data.ref.r2).sort((a, b) => b - a);
+    for (const r of want){
+      const m = sx.match(new RegExp(`<row\\b[^>]*?\\br="${r}"[^>]*?(?:\\/>|>[\\s\\S]*?<\\/row>)`));
+      if (m && /t="shared"[^>]*ref=/.test(m[0])) throw new Error(`Dòng ${r} chứa công thức dùng chung – xóa tay trong Excel.`);
+      if (m) sx = sx.replace(m[0], "");
+      const res = await insertRows(wb, data.sheet, sx, r + 1, -1, 1e9, wbXml); sx = res.sx; wbXml = res.wbXml;
+      data.ref.r2 -= 1; if (data.totalRow) data.totalRow -= 1;
+      log.push(`Xóa dòng trùng ${r}`);
+    }
+    if (want.length && !data.noTable){
+      const ref = `${data.ref.c1}${data.ref.r1}:${data.ref.c2}${data.ref.r2}`;
+      data.tableXml = data.tableXml.replace(/(<table\b[^>]*?\sref=")[^"]+"/, `$1${ref}"`).replace(/(<autoFilter\b[^>]*?\sref=")[^"]+"/, `$1${ref}"`);
+      zip.file(data.tablePath, data.tableXml);
+    }
+    wb.rows = wb.rows.filter(x => !want.includes(x.r)).map(x => ({ ...x, r: x.r - want.filter(d => d < x.r).length }));
   }
   if ((plan.addAmis || plan.amis?.length) && !C.amis) sx = await addAmisColumn(wb, sx, log);
   // 0) Đánh dấu đã nhập AMIS
@@ -2002,6 +2039,7 @@ async function scanAll(auto){
       f.doc = st.parsed[ck];
     }
     evaluate();
+    alertDups();
     if (auto || st.auto.on) await autoCommit();
     if (Object.keys(amPendGet()).length) await flushAmis();
     await syncKySheets();
@@ -2406,7 +2444,7 @@ function updateBtns(){
   $("btnSave").disabled = !n && !adjDirty; $("btnDl").disabled = !n && !st.adj.length;
   $("btnSave").textContent = n ? `Ghi ${n} hóa đơn thẳng vào Excel` : "Ghi thẳng vào Excel";
 }
-function renderAll(){ renderSources(); renderFiles(); renderKq(); renderKk(); renderAm(); renderTq(); renderBk(); renderTl(); renderDt(); renderLog(); updateBtns(); updateAutoText();
+function renderAll(){ renderSources(); renderFiles(); renderKq(); renderKk(); renderAm(); renderTq(); renderBk(); renderTl(); renderDt(); renderDup(); renderLog(); updateBtns(); updateAutoText();
   const started = st.dirs.length || st.books.length; $("hero").classList.toggle("hidden", !!started); $("kqWrap").classList.toggle("hidden", !started); }
 $("heroBtn").onclick = () => $("addDir").onclick();
 renderAll();
@@ -2875,13 +2913,20 @@ function renderTq(){
   const sc = cns.includes($("tqScope").value) ? $("tqScope").value : "";
   $("tqScope").innerHTML = `<option value="">Gộp tất cả chi nhánh</option>` + cns.map(c => `<option ${c===sc?"selected":""}>${esc(c)}</option>`).join("");
   const nf = $("tqNcc").value;
-  const rowsY = all.filter(x => x.year === ySel && (!sc || x.cn === sc) && (!nf || x.kind === nf));
+  // chọn gian hàng TikTok
+  const shops = [...new Set(all.filter(x => x.kind !== "meta" && x.year === ySel && (!sc || x.cn === sc)).map(x => x.gh))].sort((a, b) => a.localeCompare(b, "vi"));
+  st.tqShops = (st.tqShops || []).filter(x => shops.includes(x));
+  const shopSel = new Set(st.tqShops);
+  $("tqShopLbl").textContent = !shopSel.size ? "Tất cả gian hàng" : shopSel.size === 1 ? [...shopSel][0] : `${shopSel.size} gian hàng`;
+  $("tqShopBox").classList.toggle("on", shopSel.size > 0);
+  $("tqShopList").innerHTML = `<label class="chkl"><input type="checkbox" data-shop="*" ${!shopSel.size ? "checked" : ""}> <b>Tất cả gian hàng</b></label>` + shops.map(g => `<label class="chkl"><input type="checkbox" data-shop="${esc(g)}" ${shopSel.has(g) ? "checked" : ""}> ${esc(g)}</label>`).join("");
+  const rowsY = all.filter(x => x.year === ySel && (!sc || x.cn === sc) && (!nf || x.kind === nf) && (!shopSel.size || (x.kind !== "meta" && shopSel.has(x.gh))));
   // chọn 1 kỳ cụ thể
   const kyList = [...new Set(rowsY.map(x => x.ky))].sort((a,b) => (kyNum(a) || 1e9) - (kyNum(b) || 1e9));
   const kySel = kyList.includes($("tqKy").value) ? $("tqKy").value : "";
   $("tqKy").innerHTML = `<option value="">Tất cả các kỳ</option>` + kyList.map(k => `<option ${k===kySel?"selected":""}>${esc(k)}</option>`).join("");
   const rows = kySel ? rowsY.filter(x => x.ky === kySel) : rowsY;
-  const detail = $("tqGh").checked && nf !== "meta";
+  const detail = ($("tqGh").checked || shopSel.size > 0) && nf !== "meta";
   // gom theo kỳ / nhóm (kỳ, loại, chi nhánh, ncc) để làm tròn như sheet THUẾ
   const grp = {};
   for (const x of rows){ const k = [x.ky, x.kind, x.cn, x.ncc, x.st, detail && x.kind !== "meta" ? x.gh : ""].join("|"); const g0 = (grp[k] ??= {...x, tien:0, n:0}); g0.tien += x.tien; g0.n++; }
@@ -2963,7 +3008,7 @@ st.dt = { pat: (() => { try { return localStorage.getItem("dtPat") || DT_DEF; } 
 const DT_TOKENS = [
   ["{so}", "Số hóa đơn / chứng từ"], ["{thang}", "Tháng của ngày hóa đơn (9, 10…)"], ["{thang2}", "Tháng 2 chữ số (09, 10…)"], ["{nam}", "Năm"],
   ["{ngay}", "Ngày hóa đơn dd.mm.yyyy"], ["{gh}", "Gian hàng"], ["{GH}", "Gian hàng viết hoa"], ["{cn}", "Chi nhánh"],
-  ["{ncc}", "Nhà cung cấp (TikTok, Tokgistic, Meta)"], ["{loai}", "HĐ hoặc ĐC (điều chỉnh)"], ["{tien}", "Số tiền"], ["{kykk}", "Kỳ kê khai (T10.2026)"],
+  ["{ncc}", "Nhà cung cấp (TikTok, Tokgistic, Meta)"], ["{thumuc}", "Tên thư mục chứa file"], ["{thumuc1}", "Tên thư mục cấp 1 (ngay dưới thư mục gốc)"], ["{loai}", "HĐ hoặc ĐC (điều chỉnh)"], ["{tien}", "Số tiền"], ["{kykk}", "Kỳ kê khai (T10.2026)"],
 ];
 function dtInfo(f){
   const d = f.doc || {}; const row = f.hit?.row || f.row || {};
@@ -2974,12 +3019,13 @@ function dtInfo(f){
   const tien = row.tien ?? (d.kind === "meta" ? d.tot : d.sub);
   return { so: f.so || "", thang: ng ? String(ng.m) : "", thang2: ng ? String(ng.m).padStart(2, "0") : "", nam: ng ? String(ng.y) : "",
     ngay: ng ? `${String(ng.d).padStart(2,"0")}.${String(ng.m).padStart(2,"0")}.${ng.y}` : "", gh, GH: gh.toLocaleUpperCase("vi"), cn, ncc,
+    thumuc: (f.path.split("/").slice(-2, -1)[0] || ""), thumuc1: (f.path.includes("/") ? f.path.split("/")[0] : ""),
     loai: d.isCN || (tien != null && tien < 0) ? "ĐC" : "HĐ", tien: tien == null ? "" : String(Math.round(tien)), kykk: String(row.kykk || "").replace("/", ".") };
 }
 function dtName(f, pat){
   const v = dtInfo(f);
   if (!v.so) return null;
-  let n = pat.replace(/\{(so|thang2|thang|nam|ngay|gh|GH|cn|ncc|loai|tien|kykk)\}/g, (_, k) => v[k] ?? "");
+  let n = pat.replace(/\{(so|thang2|thang|nam|ngay|gh|GH|cn|ncc|thumuc1|thumuc|loai|tien|kykk)\}/g, (_, k) => v[k] ?? "");
   n = n.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ");
   // dọn chỗ trống do token rỗng: “ - T - ” → bỏ, “ -  - ” → “ - ”
   n = n.replace(/\bT(?=\s*[-_.]|\s*$)/g, m => v.thang ? m : "").replace(/\s+/g, " ");
@@ -3182,7 +3228,7 @@ try { applyTheme(localStorage.getItem("theme") || ""); } catch(e){ applyTheme(""
 
 
 // ---------- Hướng dẫn theo từng mục ----------
-const HELP = [{"id": "start", "title": "Bắt đầu", "items": ["Mở trang bằng Chrome hoặc Edge trên máy tính (trình duyệt khác chưa hỗ trợ ghi thẳng vào thư mục).", "Bấm <b>Kết nối thư mục</b> và chọn <b>thư mục gốc</b>: thư mục chứa cả các thư mục hóa đơn PDF và các file Excel theo dõi. Trình duyệt hỏi quyền xem và sửa, bấm <b>Cho phép</b>.", "Trang tự nhận các file Excel có bảng theo dõi (sheet DATA). Nếu file nằm chỗ khác, bấm <b>+ Thêm file</b>.", "Chưa có file theo dõi? Tải <b>file mẫu trống</b> TikTok hoặc Meta ở thanh bên trái, điền Đơn vị và MST, đặt vào thư mục gốc rồi bấm <b>Quét ngay</b>.", "Lần sau mở trang, thư mục đã kết nối được nhớ lại. Nếu trình duyệt hỏi lại quyền, bấm vào thư mục ở thanh bên trái để cấp lại."]}, {"id": "tq", "title": "Tổng quan", "items": ["Xem thuế nhà thầu (GTGT + TNDN) theo <b>Kỳ thuế</b> hoặc <b>Kỳ kê khai</b>, lọc theo năm, kỳ, chi nhánh và nhà thầu TikTok hay Meta.", "Ô đầu tiên là tổng thuế của phạm vi đang xem; ô giữa là <b>tiến độ kê khai</b>: phần đã kê khai và phần còn phải kê khai.", "Biểu đồ: phần tô đặc là đã kê khai, phần sọc là chưa kê khai. Rê chuột lên cột để xem chi tiết.", "Tick <b>Từng gian hàng</b> để tách số liệu TikTok theo từng gian hàng.", "Thuế suất dùng để tính nằm ở nút <b>Thuế suất</b>. Mặc định TikTok 10% GTGT + 5% TNDN, quy đổi hợp đồng NET ÷85% như sheet THUẾ."]}, {"id": "kq", "title": "Hóa đơn mới", "items": ["Liệt kê các PDF chưa có trong file Excel theo dõi, PDF lệch số tiền so với Excel, và PDF chưa biết ghi vào đâu.", "<b>Mới</b>: chưa có trong Excel. Kiểm tra chi nhánh, gian hàng, file ghi vào rồi bấm <b>Ghi thẳng vào Excel</b> ở cuối trang.", "<b>Lệch</b>: số tiền trong Excel khác PDF. Trang tự đưa vào <b>Bảng kê điều chỉnh</b>.", "<b>Cần thiết lập</b>: thư mục này chưa biết thuộc chi nhánh, gian hàng nào. Vào tab <b>Thiết lập thư mục</b> để chọn một lần, các lần sau tự nhớ.", "<b>Tải bản sao</b> tạo file Excel mới để tải về mà không sửa file gốc."]}, {"id": "kk", "title": "Kê khai và in theo kỳ", "items": ["Chọn file theo dõi và kỳ kê khai (ví dụ T12/2026), tick các hóa đơn kê khai trong kỳ rồi bấm ghi.", "Trang điền <b>Tình trạng kê khai = ĐÃ KÊ KHAI</b>, <b>Kỳ kê khai</b>, <b>Ngày kê khai</b> vào sheet DATA và tạo sheet in <b>KỲ Tmm.yyyy</b> (A4 ngang).", "Sheet in gồm các cột tới <b>Tổng thanh toán</b> và cột <b>Kỳ kê khai</b>; chi nhánh, gian hàng được ẩn khi in. Dòng Đơn vị và MST nằm dưới tiêu đề.", "Bạn cũng có thể gõ kỳ kê khai thẳng trong Excel; lần quét sau trang tự dựng lại sheet in cho kỳ đó."]}, {"id": "am", "title": "Xuất AMIS", "items": ["Tạo file nhập theo mẫu <b>Mua dịch vụ</b> của AMIS cho các hóa đơn của một kỳ hoặc tất cả các kỳ, gộp hoặc tách từng chi nhánh.", "Mỗi hóa đơn được tách thành các dòng phí (hoa hồng, phí giao dịch…) theo PDF. Dòng cảnh báo cho biết hóa đơn nào chỉ có một dòng tổng.", "Chứng từ <b>điều chỉnh giảm</b> mặc định không vào file AMIS: nhập tay bằng chứng từ giảm giá hàng mua, gắn với HĐ gốc ghi trong danh sách.", "Khung <b>Đánh dấu đã nhập AMIS</b>: tick hóa đơn đã nhập, trang ghi “Đã nhập AMIS” vào cột cùng tên trong file theo dõi.", "Tài khoản, mã dịch vụ, diễn giải… chỉnh ở mục <b>Thiết lập</b> phía dưới và được nhớ cho lần sau."]}, {"id": "bk", "title": "Bảng kê điều chỉnh", "items": ["Tập hợp các hóa đơn đã kê khai sai số tiền: số đã kê khai, số đúng theo hóa đơn, chênh lệch, thuế GTGT và TNDN điều chỉnh.", "Ghi vào sheet <b>BẢNG KÊ ĐIỀU CHỈNH</b> của file theo dõi để in và lưu cùng hồ sơ.", "Có thể thêm dòng thủ công và ghi lý do ở cột Ghi chú."]}, {"id": "tl", "title": "Thiết lập thư mục", "items": ["Với mỗi thư mục hóa đơn, chọn file Excel ghi vào, chi nhánh và tên gian hàng.", "Trang tự học từ các hóa đơn đã có trong Excel; chỉ cần chỉnh khi trang đoán sai hoặc chưa đoán được.", "Thiết lập được lưu trên trình duyệt này."]}, {"id": "dt", "title": "Đổi tên PDF", "items": ["Đổi tên hàng loạt file hóa đơn theo một mẫu. Mặc định: <b>{so} - T{thang} - {GH}</b>, ví dụ “VNEC202610002241944 - T9 - TIKTOK AOC.pdf”.", "Bấm các mã để ghép mẫu khác. Thông tin lấy từ nội dung PDF và file theo dõi, không dựa vào tên cũ.", "Tick các file cần đổi, bấm <b>Đổi tên</b> hai lần để xác nhận. File trùng tên được thêm (2), không ghi đè.", "Bấm <b>Hoàn tác lần đổi tên trước</b> nếu muốn trả lại tên cũ.", "Nếu báo không đổi được: đóng file PDF đang mở, kiểm tra OneDrive đã tải file về máy, rồi thử lại."]}, {"id": "nk", "title": "Nhật ký và tự động quét", "items": ["Bật <b>Tự động quét</b> ở thanh trên cùng để trang tự kiểm tra thư mục theo chu kỳ, tự ghi hóa đơn mới và báo cho bạn.", "Mọi lần ghi, đổi tên, cảnh báo đều được ghi lại trong tab <b>Nhật ký</b>. Chuông ở góc phải cho biết có cập nhật mới.", "Khi file Excel đang mở, trang không ghi được và sẽ nhắc bạn đóng file; lần quét sau tự ghi tiếp."]}, {"id": "rules", "title": "Nguyên tắc hoạt động", "items": ["<b>Không xóa dữ liệu của bạn.</b> Trang chỉ thêm dòng mới, điền các cột trạng thái và tạo sheet in; dòng đã có chỉ được sửa khi bạn bấm ghi.", "<b>Đọc nội dung, không đọc tên file.</b> Số hóa đơn, ngày, số tiền lấy từ chữ trong PDF, nên đặt tên file thế nào cũng được.", "<b>Không trùng.</b> Mỗi số hóa đơn chỉ có một dòng; PDF trùng nội dung được bỏ qua.", "<b>Công thức thuế giống file của bạn.</b> Hợp đồng NET: thuế = ROUND(chi phí ÷ 85% × thuế suất, 0), làm tròn theo từng kỳ, nhà thầu, chi nhánh như sheet THUẾ.", "<b>Dữ liệu ở trên máy bạn.</b> Trang chạy trong trình duyệt, đọc và ghi file trực tiếp trong thư mục; không tải hóa đơn lên máy chủ nào.", "<b>Kiểm tra trước khi ghi.</b> Các thay đổi lớn (ghi hàng loạt, đổi tên file) luôn có bước xem trước hoặc xác nhận."]}, {"id": "files", "title": "File theo dõi và các cột", "items": ["TikTok – sheet DATA, bảng Table1: STT, Chi nhánh, Tên gian hàng, Số hóa đơn / chứng từ, Ngày, Kỳ thuế, Nhà cung cấp, MST, Loại chứng từ, Tiền chưa thuế, Tiền thuế, Tổng thanh toán, Tình trạng kê khai, Kỳ kê khai, Ngày kê khai, Ghi chú, Đã nhập AMIS.", "Meta – sheet Phí QC Meta: Kỳ (tháng), Ngày thanh toán, Loại sản phẩm, Số tham chiếu, ID giao dịch, Phí quảng cáo đã thanh toán, Tình trạng kê khai, Kỳ kê khai, Đã nhập AMIS; thuế suất GTGT ở ô C2.", "Có thể thêm cột riêng (ví dụ GTGT, TNDN) bên phải bảng; trang nhận cột theo tên tiêu đề nên thứ tự cột không quan trọng.", "Sheet THUẾ tổng hợp theo kỳ thuế và nhà cung cấp; trang tự thêm dòng cho kỳ mới."]}];
+const HELP = [{"id": "start", "title": "Bắt đầu", "items": ["Mở trang bằng Chrome hoặc Edge trên máy tính (trình duyệt khác chưa hỗ trợ ghi thẳng vào thư mục).", "Bấm <b>Kết nối thư mục</b> và chọn <b>thư mục gốc</b>: thư mục chứa cả các thư mục hóa đơn PDF và các file Excel theo dõi. Trình duyệt hỏi quyền xem và sửa, bấm <b>Cho phép</b>.", "Trang tự nhận các file Excel có bảng theo dõi (sheet DATA). Nếu file nằm chỗ khác, bấm <b>+ Thêm file</b>.", "Chưa có file theo dõi? Tải <b>file mẫu trống</b> TikTok hoặc Meta ở thanh bên trái, điền Đơn vị và MST, đặt vào thư mục gốc rồi bấm <b>Quét ngay</b>.", "Lần sau mở trang, thư mục đã kết nối được nhớ lại. Nếu trình duyệt hỏi lại quyền, bấm vào thư mục ở thanh bên trái để cấp lại."]}, {"id": "tq", "title": "Tổng quan", "items": ["Xem thuế nhà thầu (GTGT + TNDN) theo <b>Kỳ thuế</b> hoặc <b>Kỳ kê khai</b>, lọc theo năm, kỳ, chi nhánh và nhà thầu TikTok hay Meta.", "Ô đầu tiên là tổng thuế của phạm vi đang xem; ô giữa là <b>tiến độ kê khai</b>: phần đã kê khai và phần còn phải kê khai.", "Biểu đồ: phần tô đặc là đã kê khai, phần sọc là chưa kê khai. Rê chuột lên cột để xem chi tiết.", "Ô <b>Tất cả gian hàng</b>: tick một hoặc nhiều shop TikTok để chỉ xem thuế của các shop đó.", "Tick <b>Từng gian hàng</b> để tách số liệu TikTok theo từng gian hàng.", "Thuế suất dùng để tính nằm ở nút <b>Thuế suất</b>. Mặc định TikTok 10% GTGT + 5% TNDN, quy đổi hợp đồng NET ÷85% như sheet THUẾ."]}, {"id": "kq", "title": "Hóa đơn mới", "items": ["Liệt kê các PDF chưa có trong file Excel theo dõi, PDF lệch số tiền so với Excel, và PDF chưa biết ghi vào đâu.", "<b>Mới</b>: chưa có trong Excel. Kiểm tra chi nhánh, gian hàng, file ghi vào rồi bấm <b>Ghi thẳng vào Excel</b> ở cuối trang.", "<b>Lệch</b>: số tiền trong Excel khác PDF. Trang tự đưa vào <b>Bảng kê điều chỉnh</b>.", "<b>Cần thiết lập</b>: thư mục này chưa biết thuộc chi nhánh, gian hàng nào. Vào tab <b>Thiết lập thư mục</b> để chọn một lần, các lần sau tự nhớ.", "<b>Tải bản sao</b> tạo file Excel mới để tải về mà không sửa file gốc.", "<b>Báo trùng</b>: nếu một số hóa đơn có nhiều dòng trong file Excel, trang báo ở đầu tab này. Dòng giữ lại là dòng có nhiều thông tin nhất; bấm <b>Xóa dòng trùng</b> hai lần để xóa các dòng thừa. Dòng trùng mà số tiền khác nhau thì trang chỉ báo, bạn kiểm tra tay."]}, {"id": "kk", "title": "Kê khai và in theo kỳ", "items": ["Chọn file theo dõi và kỳ kê khai (ví dụ T12/2026), tick các hóa đơn kê khai trong kỳ rồi bấm ghi.", "Trang điền <b>Tình trạng kê khai = ĐÃ KÊ KHAI</b>, <b>Kỳ kê khai</b>, <b>Ngày kê khai</b> vào sheet DATA và tạo sheet in <b>KỲ Tmm.yyyy</b> (A4 ngang).", "Sheet in gồm các cột tới <b>Tổng thanh toán</b> và cột <b>Kỳ kê khai</b>; chi nhánh, gian hàng được ẩn khi in. Dòng Đơn vị và MST nằm dưới tiêu đề.", "Bạn cũng có thể gõ kỳ kê khai thẳng trong Excel; lần quét sau trang tự dựng lại sheet in cho kỳ đó."]}, {"id": "am", "title": "Xuất AMIS", "items": ["Tạo file nhập theo mẫu <b>Mua dịch vụ</b> của AMIS cho các hóa đơn của một kỳ hoặc tất cả các kỳ, gộp hoặc tách từng chi nhánh.", "Mỗi hóa đơn được tách thành các dòng phí (hoa hồng, phí giao dịch…) theo PDF. Dòng cảnh báo cho biết hóa đơn nào chỉ có một dòng tổng.", "Chứng từ <b>điều chỉnh giảm</b> mặc định không vào file AMIS: nhập tay bằng chứng từ giảm giá hàng mua, gắn với HĐ gốc ghi trong danh sách.", "Khung <b>Đánh dấu đã nhập AMIS</b>: tick hóa đơn đã nhập, trang ghi “Đã nhập AMIS” vào cột cùng tên trong file theo dõi.", "Tài khoản, mã dịch vụ, diễn giải… chỉnh ở mục <b>Thiết lập</b> phía dưới và được nhớ cho lần sau."]}, {"id": "bk", "title": "Bảng kê điều chỉnh", "items": ["Tập hợp các hóa đơn đã kê khai sai số tiền: số đã kê khai, số đúng theo hóa đơn, chênh lệch, thuế GTGT và TNDN điều chỉnh.", "Ghi vào sheet <b>BẢNG KÊ ĐIỀU CHỈNH</b> của file theo dõi để in và lưu cùng hồ sơ.", "Có thể thêm dòng thủ công và ghi lý do ở cột Ghi chú."]}, {"id": "tl", "title": "Thiết lập thư mục", "items": ["Với mỗi thư mục hóa đơn, chọn file Excel ghi vào, chi nhánh và tên gian hàng.", "Trang tự học từ các hóa đơn đã có trong Excel; chỉ cần chỉnh khi trang đoán sai hoặc chưa đoán được.", "Thiết lập được lưu trên trình duyệt này."]}, {"id": "dt", "title": "Đổi tên PDF", "items": ["Đổi tên hàng loạt file hóa đơn theo một mẫu. Mặc định: <b>{so} - T{thang} - {GH}</b>, ví dụ “VNEC202610002241944 - T9 - TIKTOK AOC.pdf”.", "Bấm các mã để ghép mẫu khác. Thông tin lấy từ nội dung PDF và file theo dõi, không dựa vào tên cũ.", "Gian hàng lấy từ dòng của hóa đơn trong file Excel, hoặc từ <b>Thiết lập thư mục</b> nếu hóa đơn chưa có trong Excel, nên tên thư mục không cần trùng tên shop. Muốn đưa tên thư mục vào tên file thì dùng mã <b>{thumuc}</b> (thư mục chứa file) hoặc <b>{thumuc1}</b> (thư mục cấp 1).", "Tick các file cần đổi, bấm <b>Đổi tên</b> hai lần để xác nhận. File trùng tên được thêm (2), không ghi đè.", "Bấm <b>Hoàn tác lần đổi tên trước</b> nếu muốn trả lại tên cũ.", "Nếu báo không đổi được: đóng file PDF đang mở, kiểm tra OneDrive đã tải file về máy, rồi thử lại."]}, {"id": "nk", "title": "Nhật ký và tự động quét", "items": ["Bật <b>Tự động quét</b> ở thanh trên cùng để trang tự kiểm tra thư mục theo chu kỳ, tự ghi hóa đơn mới và báo cho bạn.", "Mọi lần ghi, đổi tên, cảnh báo đều được ghi lại trong tab <b>Nhật ký</b>. Chuông ở góc phải cho biết có cập nhật mới.", "Khi file Excel đang mở, trang không ghi được và sẽ nhắc bạn đóng file; lần quét sau tự ghi tiếp."]}, {"id": "rules", "title": "Nguyên tắc hoạt động", "items": ["<b>Không xóa dữ liệu của bạn.</b> Trang chỉ thêm dòng mới, điền các cột trạng thái và tạo sheet in; dòng đã có chỉ được sửa khi bạn bấm ghi.", "<b>Đọc nội dung, không đọc tên file.</b> Số hóa đơn, ngày, số tiền lấy từ chữ trong PDF, nên đặt tên file thế nào cũng được.", "<b>Không trùng.</b> Mỗi số hóa đơn chỉ có một dòng; PDF trùng nội dung được bỏ qua.", "<b>Công thức thuế giống file của bạn.</b> Hợp đồng NET: thuế = ROUND(chi phí ÷ 85% × thuế suất, 0), làm tròn theo từng kỳ, nhà thầu, chi nhánh như sheet THUẾ.", "<b>Dữ liệu ở trên máy bạn.</b> Trang chạy trong trình duyệt, đọc và ghi file trực tiếp trong thư mục; không tải hóa đơn lên máy chủ nào.", "<b>Kiểm tra trước khi ghi.</b> Các thay đổi lớn (ghi hàng loạt, đổi tên file) luôn có bước xem trước hoặc xác nhận."]}, {"id": "files", "title": "File theo dõi và các cột", "items": ["TikTok – sheet DATA, bảng Table1: STT, Chi nhánh, Tên gian hàng, Số hóa đơn / chứng từ, Ngày, Kỳ thuế, Nhà cung cấp, MST, Loại chứng từ, Tiền chưa thuế, Tiền thuế, Tổng thanh toán, Tình trạng kê khai, Kỳ kê khai, Ngày kê khai, Ghi chú, Đã nhập AMIS.", "Meta – sheet Phí QC Meta: Kỳ (tháng), Ngày thanh toán, Loại sản phẩm, Số tham chiếu, ID giao dịch, Phí quảng cáo đã thanh toán, Tình trạng kê khai, Kỳ kê khai, Đã nhập AMIS; thuế suất GTGT ở ô C2.", "Có thể thêm cột riêng (ví dụ GTGT, TNDN) bên phải bảng; trang nhận cột theo tên tiêu đề nên thứ tự cột không quan trọng.", "Sheet THUẾ tổng hợp theo kỳ thuế và nhà cung cấp; trang tự thêm dòng cho kỳ mới."]}];
 function curTab(){ return document.querySelector(".tab.on")?.dataset.t || "kq"; }
 function openHelp(id){
   const map = { tq:"tq", kq:"kq", kk:"kk", am:"am", bk:"bk", tl:"tl", dt:"dt", nk:"nk" };
@@ -3198,6 +3244,67 @@ $("helpBtn").onclick = () => openHelp(); $("helpFab").onclick = () => openHelp()
 $("helpX").onclick = closeHelp; $("helpMask").onclick = closeHelp;
 $("helpDr").onclick = e => { const b = e.target.closest("[data-h]"); if (b) openHelp(b.dataset.h); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeHelp(); });
+
+
+// ---------- Báo trùng: số hóa đơn xuất hiện nhiều lần trong file Excel ----------
+function dupGroups(){
+  const out = [];
+  for (const b of loaded()){
+    const m = new Map();
+    for (const r of b.wb.rows){ if (!r.so) continue; const k = normInvNo(r.so); (m.get(k) || m.set(k, []).get(k)).push(r); }
+    for (const [k, rs] of m) if (rs.length > 1){
+      const same = rs.every(r => Math.round(r.tien || 0) === Math.round(rs[0].tien || 0));
+      // giữ dòng có nhiều thông tin nhất (đã kê khai / đã nhập AMIS), còn lại là dòng thừa
+      const score = r => (r.tt === "ĐÃ KÊ KHAI" ? 4 : 0) + (r.kykk ? 2 : 0) + (String(r.amis || "").trim() && !/^chưa/i.test(String(r.amis)) ? 1 : 0);
+      const keep = rs.reduce((a, r) => score(r) > score(a) ? r : a, rs[0]);
+      out.push({ b, so: rs[0].so, rows: rs, same, keep, extra: rs.filter(r => r !== keep) });
+    }
+  }
+  return out;
+}
+function renderDup(){
+  const el = $("dupBox"); if (!el) return;
+  const g = dupGroups();
+  if (!g.length){ el.innerHTML = ""; return; }
+  const nExtra = g.filter(x => x.same).reduce((a, x) => a + x.extra.length, 0);
+  el.innerHTML = `<div class="dup-card"><div class="dup-hd"><div><b>Phát hiện ${g.length} hóa đơn bị trùng trong file Excel</b><div class="s">Cùng một số hóa đơn có nhiều dòng. Dòng giữ lại là dòng có nhiều thông tin nhất (đã kê khai, đã nhập AMIS); các dòng thừa được đánh dấu.</div></div>
+    ${nExtra ? `<button class="pri" id="dupDel">Xóa ${nExtra} dòng trùng</button>` : ""}</div>
+    <table><thead><tr><th>File</th><th>Số hóa đơn</th><th>Các dòng trong Excel</th><th class="r">Số tiền</th><th>Xử lý</th></tr></thead><tbody>` +
+    g.map(x => `<tr><td class="s">${esc(x.b.name)}</td><td><b>${esc(x.so)}</b></td>
+      <td>${x.rows.map(r => `<span class="dup-row${r === x.keep ? " keep" : ""}" title="${r === x.keep ? "Giữ lại" : "Dòng thừa"}">dòng ${r.r}${r.tt ? " · " + esc(r.tt.toLowerCase()) : ""}</span>`).join(" ")}</td>
+      <td class="r">${[...new Set(x.rows.map(r => fmtN(r.tien)))].join(" / ")}</td>
+      <td class="s">${x.same ? "Xóa dòng thừa" : `<span style="color:var(--amb)">Số tiền khác nhau – kiểm tra tay</span>`}</td></tr>`).join("") + `</tbody></table></div>`;
+  if ($("dupDel")) $("dupDel").onclick = async e => {
+    const bt = e.target;
+    if (bt.dataset.confirm !== "1"){ bt.dataset.confirm = "1"; bt.textContent = `Bấm lần nữa để xóa ${nExtra} dòng`; bt.classList.add("warn"); setTimeout(() => { if (bt.isConnected && bt.dataset.confirm === "1") renderDup(); }, 5000); return; }
+    bt.disabled = true; bt.textContent = "Đang xóa…";
+    const byBook = new Map(); for (const x of g.filter(x => x.same)) (byBook.get(x.b) || byBook.set(x.b, []).get(x.b)).push(...x.extra.map(r => r.r));
+    const ok = [], errs = [];
+    for (const [b, rows] of byBook){
+      try { const log = await writeBook(b, [], false, null, { delRows: rows }); ok.push(`${b.name}: ${log.join(" · ")}`); }
+      catch(err){ errs.push(`${b.name}: ${err.locked ? "đang mở trong Excel – đóng file rồi thử lại" : err.message}`); }
+    }
+    refreshLookups(); evaluate(); renderAll();
+    if (ok.length){ document.querySelectorAll("#alerts .alert").forEach(x => { if (/bị trùng trong file Excel/.test(x.textContent)) x.remove(); }); st._lastDupKey = ""; showAlert("ok", "Đã xóa dòng trùng", ok); addLog("info", ok.join(" | ")); }
+    if (errs.length) showAlert("err", "Chưa xóa được", errs);
+  };
+}
+function alertDups(){
+  const g = dupGroups(); const key = g.map(x => x.b.id + ":" + normInvNo(x.so) + ":" + x.rows.length).sort().join(",");
+  if (g.length && key !== st._lastDupKey){
+    st._lastDupKey = key;
+    showAlert("warn", `${g.length} hóa đơn bị trùng trong file Excel`, g.map(x => `${x.so}: ${x.rows.length} dòng (${x.rows.map(r => r.r).join(", ")}) – ${x.b.name}`), "Xem", () => { showTab("kq"); $("dupBox").scrollIntoView({block:"start"}); });
+  }
+  if (!g.length) st._lastDupKey = "";
+}
+
+$("tqShopList").onchange = e => {
+  const cb = e.target.closest("input[data-shop]"); if (!cb) return;
+  if (cb.dataset.shop === "*") st.tqShops = [];
+  else { const set = new Set(st.tqShops || []); cb.checked ? set.add(cb.dataset.shop) : set.delete(cb.dataset.shop); st.tqShops = [...set]; }
+  renderTq();
+};
+document.addEventListener("click", e => { const d = $("tqShopBox"); if (d && d.open && !e.target.closest("#tqShopBox")) d.open = false; });
 
 </script>
 </body>
