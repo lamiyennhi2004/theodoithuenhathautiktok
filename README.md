@@ -30,3 +30,7 @@ Tải file Excel theo dõi trống (cũng có nút tải ngay trên trang):
 
 - **Đổi tên PDF**: đổi tên hàng loạt file hóa đơn theo một mẫu (mặc định `{so} - T{thang} - {GH}`), có xem trước và hoàn tác.
 - File mẫu trống trong thư mục `mau/` dùng được cho mọi công ty.
+
+---
+
+© 2026 Lyn. Bảo lưu mọi quyền. Xem [LICENSE](LICENSE).
