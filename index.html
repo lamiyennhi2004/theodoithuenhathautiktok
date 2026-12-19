@@ -790,7 +790,7 @@ body.no-fs #heroBtn{display:none}
       <div id="vcBody"></div>
     </div>
   </div>
-  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 16/12/2026 15:27 · © 2026 Lyn</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
+  <aside class="help-dr hidden" id="helpDr" aria-label="Hướng dẫn sử dụng"><div class="help-hd"><div><b>Hướng dẫn sử dụng</b><div class="s">Phiên bản 19/12/2026 16:10 · © 2026 Lyn</div></div><button class="x" id="helpX" aria-label="Đóng">×</button></div><nav class="help-nav" id="helpNav"></nav><div class="help-body" id="helpBody"></div></aside>
 </div>
 
 <div id="toasts"></div>
@@ -2333,7 +2333,7 @@ function evaluate(){
       const notes = []; if (f.map.gc) notes.push(f.map.gc);
       if (d.isCN && d.goc){ const h = findHit(d.goc); const gd = h && typeof h.row.ngay === "number" ? fmtDate(fromSerial(h.row.ngay)) : docBySo[normInvNo(d.goc)]?.ngay ? fmtDate(docBySo[normInvNo(d.goc)].ngay) : "";
         notes.push(`Điều chỉnh giảm cho HĐ gốc ${d.goc}` + (gd ? ` (${gd})` : "")); }
-      f.row = { cn, gh, so:d.so, ngay:d.ngay, ky:kyFor(d, gocKy), ncc:d.ncc, mst:d.mst, loai: d.isCN ? "Điều chỉnh giảm" : "Hóa đơn", tien:d.sub, thue:d.tax||0, tt:"CHƯA KÊ KHAI", gc:notes.join("; "), madt: gh ? amObjOf(gh) : "" };
+      f.row = { cn, gh, so:d.so, ngay:d.ngay, ky:kyFor(d, gocKy), ncc:d.ncc, mst:d.mst, loai: d.isCN ? "Điều chỉnh giảm" : "Hóa đơn", tien:d.sub, thue:d.tax||0, tt:"CHƯA KÊ KHAI", gc:notes.join("; "), madt: amObjOf(gh || "") };
     }
     f.include = o.include ?? true;
     f.status = !book || (d.kind === "tiktok" && (!cn || !gh)) ? "setup" : "new";
@@ -2563,14 +2563,19 @@ function amObjFile(gh){
   return v;
 }
 function amObjOf(gh){ return (amObjGet()[shopKey(gh)] || "").trim() || amObjFile(gh); }
-function amShops(){ return [...new Set(loaded().filter(b => b.wb.data.kind === "tiktok").flatMap(b => b.wb.rows.map(r => String(r.gh || "").trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi")); }
+// "" = các dòng chưa ghi tên gian hàng (công ty chỉ có 1 shop thường để trống) – vẫn gán được mã đối tượng
+function amShops(){ const rows = loaded().filter(b => b.wb.data.kind === "tiktok").flatMap(b => b.wb.rows.filter(r => r.so));
+  const out = [...new Set(rows.map(r => String(r.gh || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+  if (rows.some(r => !String(r.gh || "").trim())) out.push("");
+  return out; }
+const ghLabel = g => g ? esc(g) : `<i>(chưa ghi gian hàng)</i> <span class="s">– dùng cho mọi hóa đơn để trống cột Tên gian hàng</span>`;
 function renderAmObj(){
   const el = $("amObjList"); if (!el) return;
   const shops = amShops(); const o = amObjGet();
   const n = shops.filter(g => (o[shopKey(g)] || "").trim()).length;
   $("amObjSum").textContent = `Mã đối tượng theo gian hàng (${n}/${shops.length} đã có mã)`;
   el.innerHTML = shops.length ? `<table><thead><tr><th>Gian hàng</th><th>Mã đối tượng trên AMIS</th><th>Cột Mã đối tượng trong file</th></tr></thead><tbody>` +
-    shops.map(g => { const fv = amObjFile(g); const miss = amMadtMissing(g); return `<tr><td>${esc(g)}</td><td><input type="text" data-obj="${esc(g)}" value="${esc(o[shopKey(g)] || fv)}" placeholder="Để trống: dùng MST nhà cung cấp" style="width:260px"></td>
+    shops.map(g => { const fv = amObjFile(g); const miss = amMadtMissing(g); return `<tr><td>${ghLabel(g)}</td><td><input type="text" data-obj="${esc(g)}" value="${esc(o[shopKey(g)] || fv)}" placeholder="Để trống: dùng MST nhà cung cấp" style="width:260px"></td>
       <td class="s">${fv ? `Trong file: <b>${esc(fv)}</b>` : "Chưa có trong file"}${miss ? ` · <span class="warn-t">${miss} dòng chưa có mã</span>` : ""}</td></tr>`; }).join("") + `</tbody></table>
     <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)"><span class="s" style="flex:1">Bấm để ghi mã vào cột “Mã đối tượng” của file theo dõi (dòng trống hoặc khác mã sẽ được cập nhật). Lần sau mở web ở máy nào cũng đọc được mã từ file, không cần nhập lại.</span><button class="pri" id="amObjSave">Ghi mã vào file Excel</button></div>` : `<div class="empty">Chưa có gian hàng TikTok nào.</div>`;
   if ($("amObjSave")) $("amObjSave").onclick = amObjSave;
@@ -3119,6 +3124,7 @@ function amBuildRows(xs, counter){
     const mst = String(r.mst || "").trim(); const ncc = r.ncc || ""; const addr = NCC_ADDR[mst] || "";
     const thang = String(r.ky || "").replace(/^T/, "");
     let dg = v("amDG").replace("{thang}", thang).replace("{gianhang}", r.gh || "").replace("{chinhanh}", x.cn).replace("{sohd}", r.so);
+    dg = dg.replace(/(\s*[-–,:]\s*)+$/, "").replace(/\s*[-–]\s*[-–]\s*/g, " - ").replace(/\s{2,}/g, " ").trim();
     if (isKKL(r) && $("amKkl").checked) dg += " (CP không hợp lý)";
     for (const l of x.lines.lines){
       out.push(["Chưa thanh toán","Nhận kèm hóa đơn",v("amLaCP"),d,d,no,"","",mst,ncc,addr,dg,v("amMaDV"),l.name,"Không",v("amTkCP"),v("amTkNo"),String(r.madt || "").trim() || amObjOf(r.gh) || mst,"",1,l.amt,l.amt,"","",v("amVat"),"",0,v("amTkThue"),d,r.so,"","",v("amNhom") === "" ? "" : +v("amNhom") || v("amNhom"),mst,ncc,mst,addr]);
@@ -3660,7 +3666,7 @@ $("fbSend").onclick = async () => {
   try {
     const res = await fetch("https://formsubmit.co/ajax/" + FB_TO, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
       body: JSON.stringify({ _subject:`Veritax – ${$("fbType").value}`, "Loại": $("fbType").value, "Tên": $("fbName").value.trim() || "(không ghi)",
-        "Liên hệ": $("fbContact").value.trim() || "(không ghi)", "Nội dung": msg, "Phiên bản": "16/12/2026 15:27", "Trình duyệt": navigator.userAgent, _template:"table", _captcha:"false" }) });
+        "Liên hệ": $("fbContact").value.trim() || "(không ghi)", "Nội dung": msg, "Phiên bản": "19/12/2026 16:10", "Trình duyệt": navigator.userAgent, _template:"table", _captcha:"false" }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || String(j.success) === "false") throw new Error(j.message || ("HTTP " + res.status));
     $("fbMsg").value = ""; $("fbStatus").textContent = "Đã gửi. Cảm ơn bạn!"; bt.textContent = "Đã gửi";
